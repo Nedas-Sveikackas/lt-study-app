@@ -47,7 +47,7 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch {} apply(); badge(); };
 
   // ---- helpers ----
-  const STATE = new Set(["on", "open", "ok", "bad", "set", "cur", "done", "fixed", "peek", "collapsed", "in", "out", "ready", "alert", "cut", "empty", "fixing", "low", "has-auth", "js", "locked"]);
+  const STATE = new Set(["on", "open", "ok", "bad", "set", "cur", "done", "fixed", "rail", "fly", "in", "out", "ready", "alert", "cut", "empty", "fixing", "low", "has-auth", "js", "locked"]);
   function selOf(el) {
     const path = [];
     for (let n = el; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {

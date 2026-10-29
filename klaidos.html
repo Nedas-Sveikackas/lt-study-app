@@ -76,6 +76,8 @@
   #content > .btn.primary { vertical-align:middle; padding:10px 20px; font-size:15px; }
   .cols h2 { margin:22px 0 10px; }
   #content > .tabs + .card { margin-top:18px; }
+  /* phone: button drops under the tabs, keep a gap so they don't touch */
+  @media (max-width:600px) { #content > .tabs { display:flex; flex-wrap:wrap; margin:0 0 12px; } }
   .cols .word { position:relative; padding:13px 18px; margin-bottom:8px; border-radius:16px; }
   .cols .word .w { font-size:15.5px; padding-right:150px; }
   .cols .word .r { font-size:13px; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }

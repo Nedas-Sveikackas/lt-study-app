@@ -162,7 +162,7 @@ function summary() {
 document.getElementById("tabs").addEventListener("click", e => {
   const b = e.target.closest(".tab"); if (!b) return;
   if (b.dataset.only) onlyMistakes = true;
-  else { mode = b.dataset.m; onlyMistakes = false; history.replaceState(null, "", "#" + mode); }
+  else { mode = b.dataset.m; onlyMistakes = false; history.replaceState(null, "", "#" + mode); dispatchEvent(new HashChangeEvent("hashchange")); }
   newRound();
 });
 // sidebar switched section on this same page

@@ -18,6 +18,10 @@
     join: '<path d="M16 3h5v5M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.2-2.9L3 3M15 9l6-6"/>',
     check: '<path d="M5 15.5l5.5-11 5.5 11M7.2 11.5h6.6"/><path d="M15 19l2 2 4-4"/>',
     camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+    stack: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+    chev: '<path d="M6 9l6 6 6-6"/>',
+    panel: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
     ask: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2.5 21.5z"/><path d="M9.3 9a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.6-2.7 2.6M12 16.5h.01"/>',
   };
   const items = [
@@ -29,20 +33,34 @@
   // pratimai.html is 3 sections, told apart by #kartu / #rusis / #kultura
   const here = () => page === "pratimai.html" ? "pratimai.html#" + (location.hash.slice(1) || "kartu") : page;
   const cur = items.find(i => i[0] === here()) || ["", "Treniruoklis"];
-  // "Pratimai" group: every exercise; "Meniu": overview, mistakes, photo check
+  // sidebar: Apžvalga, the "Pratimai" group (folds open; in the icon rail it's a flyout), then Klaidos + Nuotrauka
   const isPr = i => !["app.html", "klaidos.html", "nuotrauka.html"].includes(i[0]);
-  const link = ([href, label, ic]) => `<a href="${href}"${href === cur[0] ? ' class="on" aria-current="page"' : ""}>${svg(ic)}${label}${href === "klaidos.html" && n ? `<b>${n > 99 ? "99+" : n}</b>` : ""}</a>`;
   const svg = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
+  const on = href => href === cur[0] ? ' class="on" aria-current="page"' : "";
+  const link = ([href, label, ic]) => `<a href="${href}"${on(href)} data-label="${label}">${svg(ic)}<span class="sl">${label}</span>${href === "klaidos.html" && n ? `<b>${n > 99 ? "99+" : n}</b>` : ""}</a>`;
+  // exercise rows: label left, icon in a small round badge right (yellow on the current page)
+  const sub = ([href, label, ic]) => `<a href="${href}"${on(href)}><span class="sl">${label}</span><i>${svg(ic)}</i></a>`;
+  const top = items.filter(i => !isPr(i));
+  const GKEY = "sidebar-pratimai";
+  let gOpen = isPr(cur) && cur[0] !== "";
+  if (!gOpen) try { gOpen = localStorage.getItem(GKEY) !== "0"; } catch { gOpen = true; }
 
   const shell = document.createElement("div");
   shell.className = "shell";
   shell.innerHTML = `
     <aside class="sbar" id="sbar">
-      <a class="slogo" href="app.html"><span>Ą</span>Treniruoklis</a>
-      <small>Meniu</small>
-      <nav>${items.filter(i => !isPr(i)).map(link).join("")}</nav>
-      <small>Pratimai</small>
-      <nav aria-label="Pratimai">${items.filter(isPr).map(link).join("")}</nav>
+      <div class="shead">
+        <a class="slogo" href="app.html" data-label="Treniruoklis"><span>Ą</span><em class="sl">Treniruoklis</em></a>
+        <button class="srail" id="srail" type="button">${svg("panel")}${svg("arrow")}</button>
+      </div>
+      <nav>
+        ${link(top[0])}
+        <div class="sgrp${gOpen ? " open" : ""}" id="sgrp">
+          <button class="sgbtn" type="button" aria-expanded="${gOpen}" aria-controls="sgl" data-label="Pratimai">${svg("stack")}<span class="sl">Pratimai</span><span class="schev">${svg("chev")}</span></button>
+          <div class="sgl" id="sgl"><div>${items.filter(isPr).map(sub).join("")}</div></div>
+        </div>
+        ${top.slice(1).map(link).join("")}
+      </nav>
       <div class="stip"><b>Patarimas</b>Klaida laikoma pataisyta, kai toje vietoje atsakai teisingai 2 kartus iš eilės.</div>
     </aside>
     <div class="sdim" id="sdim"></div>
@@ -104,45 +122,58 @@
     if (!now) return;
     shell.querySelectorAll(".sbar nav a").forEach(a => { const on = a.getAttribute("href") === now[0]; a.classList.toggle("on", on); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
     const crumb = shell.querySelector(".crumb b"); if (crumb) crumb.textContent = now[1];
+    // a same-page link: close the drawer / flyout, keep the current row visible
+    shell.classList.remove("open");
+    grp.classList.remove("fly");
+    if (isPr(now)) grp.classList.add("open");
+    sync();
   });
 
-  // ☰ hides/shows the sidebar (remembered). Hidden: touching the left edge with the mouse slides it back in.
-  // Phone: the sidebar is always a drawer.
+  // Desktop: the button next to the logo switches full sidebar <-> icon rail (remembered). Phone: ☰ opens it as a drawer.
   const btn = shell.querySelector("#sburger"), sbar = shell.querySelector("#sbar");
-  const edge = document.createElement("div");
-  edge.className = "sedge"; edge.setAttribute("aria-hidden", "true");
-  shell.prepend(edge);
-  const phone = matchMedia("(max-width:900px)"), KEY = "sidebar-hidden";
-  let hidden = false, leaveTimer = 0;
-  try { hidden = localStorage.getItem(KEY) === "1"; } catch {}
+  const railBtn = shell.querySelector("#srail"), grp = shell.querySelector("#sgrp"), gBtn = grp.querySelector(".sgbtn"), gList = grp.querySelector(".sgl");
+  const phone = matchMedia("(max-width:900px)"), KEY = "sidebar-rail";
+  let rail = false;
+  try { rail = localStorage.getItem(KEY) === "1"; } catch {}
   const sync = () => {
-    const open = shell.classList.contains("open"), peek = shell.classList.contains("peek");
-    shell.classList.toggle("collapsed", hidden && !phone.matches);
-    btn.setAttribute("aria-expanded", phone.matches ? open : !hidden || peek);
-    sbar.inert = phone.matches ? !open : hidden && !peek; // off-screen = out of the tab order
+    const open = shell.classList.contains("open"), r = rail && !phone.matches;
+    shell.classList.toggle("rail", r);
+    if (!r) grp.classList.remove("fly");
+    btn.setAttribute("aria-expanded", open);
+    sbar.inert = phone.matches && !open; // off-screen = out of the tab order
+    railBtn.setAttribute("aria-label", r ? "Išskleisti meniu" : "Suskleisti meniu");
+    // icon rail: names come back as hover tooltips; the folded group's links stay reachable through the flyout
+    sbar.querySelectorAll("[data-label]").forEach(el => r ? el.title = el.dataset.label : el.removeAttribute("title"));
+    gBtn.setAttribute("aria-expanded", r ? grp.classList.contains("fly") : grp.classList.contains("open"));
+    gList.inert = !r && !grp.classList.contains("open");
   };
   const setOpen = open => {
-    shell.classList.toggle(phone.matches ? "open" : "peek", open);
+    shell.classList.toggle("open", open);
     sync();
     if (open) sbar.querySelector("nav a")?.focus();
   };
   sync();
-  phone.addEventListener("change", () => { shell.classList.remove("open", "peek"); sync(); });
-  btn.addEventListener("click", () => {
-    if (phone.matches) return setOpen(!shell.classList.contains("open"));
-    hidden = !hidden;
-    try { localStorage.setItem(KEY, hidden ? "1" : "0"); } catch {}
-    shell.classList.remove("peek");
+  phone.addEventListener("change", () => { shell.classList.remove("open"); sync(); });
+  btn.addEventListener("click", () => setOpen(!shell.classList.contains("open")));
+  railBtn.addEventListener("click", () => {
+    rail = !rail;
+    try { localStorage.setItem(KEY, rail ? "1" : "0"); } catch {}
     sync();
   });
-  edge.addEventListener("mouseenter", () => { clearTimeout(leaveTimer); if (hidden) { shell.classList.add("peek"); sync(); } });
-  sbar.addEventListener("mouseenter", () => clearTimeout(leaveTimer));
-  sbar.addEventListener("mouseleave", () => {
-    if (!shell.classList.contains("peek")) return;
-    leaveTimer = setTimeout(() => { shell.classList.remove("peek"); sync(); }, 250);
+  gBtn.addEventListener("click", () => {
+    if (shell.classList.contains("rail")) grp.classList.toggle("fly");
+    else {
+      grp.classList.toggle("open");
+      try { localStorage.setItem(GKEY, grp.classList.contains("open") ? "1" : "0"); } catch {}
+    }
+    sync();
   });
+  grp.addEventListener("focusout", e => { if (grp.classList.contains("fly") && !grp.contains(e.relatedTarget)) { grp.classList.remove("fly"); sync(); } });
+  document.addEventListener("click", e => { if (grp.classList.contains("fly") && !grp.contains(e.target)) { grp.classList.remove("fly"); sync(); } });
   shell.querySelector("#sdim").addEventListener("click", () => setOpen(false));
   addEventListener("keydown", e => {
-    if (e.key === "Escape" && shell.matches(".open, .peek")) { shell.classList.remove("open", "peek"); sync(); btn.focus(); }
+    if (e.key !== "Escape") return;
+    if (grp.classList.contains("fly")) { grp.classList.remove("fly"); sync(); gBtn.focus(); }
+    else if (shell.classList.contains("open")) { shell.classList.remove("open"); sync(); btn.focus(); }
   });
 })();
