@@ -80,6 +80,9 @@
             <b>Nustatymai</b>
             <label><span>Didesnis tekstas</span><input type="checkbox" role="switch" data-set="big"></label>
             <label><span>Mažiau animacijų</span><input type="checkbox" role="switch" data-set="calm"></label>
+            <b>Egzaminai</b>
+            <label class="sexam"><span>VBE I dalis</span><input type="date" id="sexam" min="2026-01-01" max="2030-12-31"></label>
+            <div class="sexam"><span>PUPP</span><span>2027-05-06</span></div>
           </div>
         </details>
         <div id="authSlot"></div>
@@ -112,6 +115,10 @@
       try { localStorage.setItem(SET, JSON.stringify(set)); } catch {}
     });
   });
+  // VBE part 1 date (blank until NŠA publishes it): game.js keeps it in the "exams" key, the home counts down to the nearest one
+  const exam = shell.querySelector("#sexam");
+  try { const ex = JSON.parse(localStorage.getItem("exams")) || {}; if (/^\d{4}-\d{2}-\d{2}$/.test(ex.vbe1 || "")) exam.value = ex.vbe1; } catch {}
+  exam.addEventListener("change", () => { if (exam.value === "" || exam.validity.valid) window.Game?.setExam("vbe1", exam.value || ""); });
   document.addEventListener("click", e => { if (sset.open && !sset.contains(e.target)) sset.open = false; });
   // on document (runs before the window Escape handler below): closes only the menu, not the sidebar too
   document.addEventListener("keydown", e => {
@@ -130,7 +137,22 @@
     tbar.remove();
   }
 
+  // the Klaidos badge: game.js calls this with the pruned count once the data files are in
+  window.shellBadge = k => {
+    k = Math.max(0, Math.floor(Number(k)) || 0);
+    document.querySelectorAll('.sbar nav a[href="klaidos.html"], nav.tabbar a[href="klaidos.html"]').forEach(a => {
+      let b = a.querySelector("b");
+      if (!k) { b?.remove(); return; }
+      if (!b) { b = document.createElement("b"); a.appendChild(b); }
+      b.textContent = k > 99 ? "99+" : k;
+    });
+  };
+  // the last topic page you were on: the home's Tęsti goes back there once today's set is done
+  const remember = () => { const t = here(); if (TOPIC[t]) try { localStorage.setItem("last-topic", t); } catch {} };
+  remember();
+
   addEventListener("hashchange", () => {
+    remember();
     const now = items.find(i => i[0] === here());
     if (!now) return;
     setTopic();

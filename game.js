@@ -6,6 +6,8 @@
 //   Game.addTest({score, max, secs})  a finished test, -> { best, last }
 //   Game.dailySet(), Game.saveRun/loadRun/clearRun, Game.nearestExam(), Game.setExam(key, date), Game.mistakeCount()
 // The old record functions (data.js recordAnswer, skyryba-data.js skRecord, pratimai-data.js prRecord) call Game.answer.
+// Lithuanian plural: ltPlural(n, ["diena", "dienos", "dienų"]) -> 1 diena, 2-9 dienos, 0 and 10-20 dienų, 21 diena
+window.ltPlural = (n, f) => { n = Math.abs(Math.floor(n)) || 0; const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? f[0] : a >= 2 && (b < 10 || b > 20) ? f[1] : f[2]; };
 (() => {
   const GC = window.GameCore;
   if (!GC) return; // game-core.js missing: no game layer, the pages still work
@@ -33,7 +35,7 @@
     pill.className = "gstat";
     pill.setAttribute("role", "group");
     pill.setAttribute("aria-label", "Serija ir lygis");
-    pill.innerHTML = `<span class="gstreak">${flame}<span class="vh">Serija: </span><b></b><span class="vh"></span></span>` +
+    pill.innerHTML = `<span class="gstreak">${flame}<span class="vh">Serija: </span><b></b><small aria-hidden="true">d.</small><span class="vh"></span></span>` +
       `<span class="glvl"><span class="vh">Lygis </span><b></b><span class="gbar"><i></i></span><small></small></span>`;
     tbar.querySelector(".sset")?.before(pill);
     const [st, lv] = pill.children;
@@ -49,7 +51,9 @@
     timer = setTimeout(() => {
       const amount = pend; pend = 0;
       render();
-      const to = pill?.querySelector(".glvl");
+      // the level is hidden in the top bar now: float from the streak instead
+      let to = pill?.querySelector(".glvl");
+      if (to && !to.offsetWidth) to = pill.querySelector(".gstreak");
       if (!to || reduce()) return;
       const r = to.getBoundingClientRect(), f = document.createElement("span");
       f.className = "gfloat"; f.textContent = `+${amount} XP`;
@@ -77,6 +81,7 @@
     const r = GC.applyAnswer(st, id, ok, { given, today: GC.day(), now: Date.now(), xp: opts.xp });
     store.save(r.state, ["game", "mistakes2", "reviews"]);
     if (r.xp) floatXp(r.xp); else render();
+    badge();
     const after = GC.level(r.state.game.xp).n;
     if (after > before) setTimeout(() => toast(`Lygis ${after}!`), 400);
     return { xp: r.xp, graduated: r.graduated, isNew: r.isNew, wasDue: r.wasDue };
@@ -139,4 +144,8 @@
   };
   addEventListener("storage", e => { if (e.key === "game") render(); });
   mount();
+  // the Klaidos badge in the menu: pruned count, set again once the data files below this script have loaded
+  function badge() { try { window.shellBadge?.(window.Game.mistakeCount()); } catch {} }
+  badge();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", badge); else setTimeout(badge);
 })();

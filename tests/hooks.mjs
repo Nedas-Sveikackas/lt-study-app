@@ -23,7 +23,9 @@ const produced = [
   [['klaidos.html'], ['content', 'tab', 'data-t', 'btn', 'primary', 'cols', 'cat-line', 'bar', 'pages', 'pg', 'pager', 'data-pg', 'data-d', 'word', 'fixed', 'clear', 'clearFixed']],
   [['nuotrauka.html'], ['drop', 'over', 'file', 'pick', 'preview', 'check', 'other', 'status', 'quiet', 'out', 'skel', 'fix', 'none']],
   [['index.html', 'login.js', 'auth.js'], ['lForm', 'fName', 'fEmail', 'fPass', 'toSignup', 'toForgot', 'toLogin', 'logout', 'lSkip', 'lMsg', 'lmsg', 'lBtn']],
-  [['app.html'], ['hello', 'fStreak', 'fLevel', 'fXp', 'fBar', 'n-', 'p-', 'dAct', 'dFix', 'dActC', 'dFixC', 'topList']],
+  // app.html home redo (phase 3b): the Pažanga dashboard and the tiles are gone with their JS (#hello #fStreak #fLevel #fXp #fBar #p-* #dAct #dFix #dActC #dFixC #topList);
+  // the home now has the big line, the meta line, Tęsti and the topic list with its count spans
+  [['app.html'], ['today', 'todayMeta', 'go', 'topics', 'n-', 'data-k']],
 ];
 
 // classes that carry a look: must be styled somewhere (theme.css or any page <style>)
@@ -41,7 +43,8 @@ for (const [files, hooks] of produced) {
   for (const h of hooks) if (!p(src, h)) missing.push(`not produced: ${h}  (${files.join(', ')})`);
 }
 const pages = ['app.html', 'index.html', 'rasyba.html', 'skyryba.html', 'test.html', 'pratimai.html', 'klaidos.html', 'nuotrauka.html'];
-const css = read('theme.css') + pages.map(f => (read(f).match(/<style>[\s\S]*?<\/style>/g) || []).join('\n')).join('\n');
+// page styles moved out of the <style> blocks into css/pages-*.css (phase 3)
+const css = read('theme.css') + read('css/pages-b.css') + read('css/pages-c.css') + pages.map(f => (read(f).match(/<style>[\s\S]*?<\/style>/g) || []).join('\n')).join('\n');
 for (const c of styled) if (!new RegExp(`\\.${c.replace(/-/g, '\\-')}(?![\\w-])`).test(css)) missing.push(`not styled: .${c}`);
 // the two rules hyphen.js marks depend on
 if (!/body\s*\{[^}]*hyphens:\s*none/.test(read('theme.css'))) missing.push('theme.css: body{hyphens:none}');

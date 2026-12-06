@@ -436,3 +436,15 @@ html.set-calm.js [data-reveal]:not(.in) { opacity:1; transform:none; }
   *, *::before, *::after { animation:none !important; transition:none !important; }
   .js [data-reveal]:not(.in) { transform:none; }
 }
+
+/* ---------- shared: top bar + settings (shell.js / game.js run on every page; merged from pages-b.css) ---------- */
+/* streak = small pink dot + number + "d.", the level and its bar stay in the markup but are not shown */
+.glvl { display:none; }
+.gstreak small { color:var(--muted); font-size:var(--fs-m); font-weight:500; }
+.gstreak.off small { color:var(--muted); }
+/* exam dates in the ⚙ menu: one date field (VBE) and one fixed line (PUPP) */
+.sset .sexam { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; border-top:1px solid var(--line); font-size:var(--fs-m); color:var(--muted); }
+.sset .sexam input { flex:none; width:150px; min-height:40px; padding:0 8px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--bg); color:var(--ink); font:400 16px var(--font); color-scheme:dark; }
+.sset .sexam input:focus-visible { outline:none; border-color:var(--pink); }
+.sset label + b { margin-top:12px; }
+.sset .sexam span + span { color:var(--ink); font-variant-numeric:tabular-nums; }

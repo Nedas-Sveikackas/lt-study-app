@@ -4,137 +4,47 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rašybos treniruoklis</title>
-<style>  * { box-sizing:border-box; }
-  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); }
-  main { max-width:760px; margin:0 auto; padding:24px 16px 60px; }
-  .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
-  .back { color:var(--muted); text-decoration:none; font-size:14px; }
-  .mode { font-size:14px; color:var(--pink); text-decoration:none; }
-  h1 { font-size:22px; margin:0 0 4px; }
-  .sub { color:var(--muted); margin:0 0 20px; font-size:14px; }
-  .card { background:var(--card); border:2px solid var(--line); border-radius:16px; padding:22px; }
-  .sentence { font-size:19px; line-height:2.3; }
-  .sentence input { font:inherit; font-size:18px; text-align:center; border:none; border-bottom:2px solid var(--pink); background:var(--card); border-radius:6px 6px 0 0; padding:0 2px; margin:0 1px; outline:none; }
-  .sentence input:focus { background:var(--line); }
-  .sentence input.ok { border-color:var(--ok); background:var(--card); color:var(--ok); }
-  .sentence input.bad { border-color:var(--bad); background:var(--card); color:var(--bad); }
-  .hint { color:var(--muted); font-size:15px; }
-  .actions { display:flex; gap:10px; margin-top:20px; }
-  .actions button { font:inherit; font-size:16px; padding:12px 20px; border-radius:12px; border:none; cursor:pointer; }
-  .primary { background:var(--pink); color:var(--pink-ink); }
-  .secondary { background:var(--line); color:var(--ink); }
-  .result { margin-top:20px; }
-  .score { font-weight:600; margin-bottom:12px; }
-  .mistake { border-left:4px solid var(--bad); background:var(--card); padding:10px 14px; border-radius:0 10px 10px 0; margin-bottom:10px; }
-  .mistake .w { font-size:17px; }
-  .mistake .w s { color:var(--bad); } .w s { text-decoration:none; } .w u { text-decoration-thickness:2px; text-underline-offset:3px; }
-  .mistake .w b { color:var(--ok); }
-  .mistake .r { color:var(--muted); font-size:14px; margin-top:4px; }
-  .fixbtn { display:inline-block; margin-top:6px; padding:10px 16px; border-radius:12px; background:var(--bad); color:var(--ink); text-decoration:none; font-weight:600; font-size:15px; }
-  .rightlist { margin:14px 0 10px; }
-  .rightlist > summary { cursor:pointer; color:var(--ok); font-weight:600; list-style:none; user-select:none; margin-bottom:10px; }
-  .rightlist > summary::-webkit-details-marker { display:none; }
-  .rightlist > summary::after { content:" ▾"; display:inline-block; transition:transform .2s; }
-  .rightlist[open] > summary::after { transform:rotate(180deg); }
-  .good { border-left:4px solid var(--ok); background:var(--card); padding:10px 14px; border-radius:0 10px 10px 0; margin-bottom:10px; animation:slide .25s ease-out; }
-  .good .w { font-size:17px; } .good .w b { color:var(--ok); }
-  .good .r { color:var(--muted); font-size:14px; margin-top:4px; }
-  .progress { position:relative; height:26px; margin:-6px 0 14px; font-size:13px; color:var(--muted); }
-  .progress span { position:relative; z-index:1; }
-  .progress i { position:absolute; left:0; bottom:0; height:4px; background:var(--pink); border-radius:999px; z-index:1; }
-  .progress::after { content:""; position:absolute; left:0; right:0; bottom:0; height:4px; background:var(--line); border-radius:999px; }
-  .kept { color:var(--ok); }
-  .rsum { text-align:center; padding:10px 0 6px; }
-  .rsum .big { font-size:48px; font-weight:800; line-height:1; }
-  .rsum .pct { font-size:18px; color:var(--muted); margin-top:6px; }
-  .rsum.good .big { color:var(--ok); } .rsum.mid .big { color:var(--ink); } .rsum.low .big { color:var(--bad); }
-  .ractions { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:16px; }
-  .ractions button { font:inherit; font-size:16px; padding:12px 20px; border-radius:12px; border:none; cursor:pointer; }
-  .ractions .fixbtn { margin-top:0; padding:12px 20px; }
-  .allok { color:var(--ok); font-weight:600; }
-  .empty { color:var(--muted); line-height:1.6; }
-  /* "?" hint bubble */
-  /* easeOutBack (easings.net) for the playful "?" pop; strong ease-out for everything else */
-  :root { --ease-back:cubic-bezier(0.34, 1.56, 0.64, 1); --ease-in-out:cubic-bezier(0.77, 0, 0.175, 1); }
-  .qmark { position:absolute; width:30px; height:30px; border-radius:50%; border:none; background:var(--pink); color:var(--pink-ink); font-weight:700; font-size:16px; cursor:pointer;  z-index:10;
-    transform:translate(-50%, -100%); transform-origin:50% 100%;
-    transition:transform 280ms var(--ease-back), opacity 160ms var(--ease-out); }
-  @starting-style { .qmark { opacity:0; transform:translate(-50%, -100%) translateY(10px) scale(.6); } }
-  /* one ring ripples out as it lands */
-  .qmark::after { content:""; position:absolute; inset:0; border-radius:50%; border:2px solid var(--pink); opacity:0; pointer-events:none; animation:qping 700ms var(--ease-out) 140ms both; }
-  @keyframes qping { from { opacity:.9; transform:scale(1); } to { opacity:0; transform:scale(2.1); } }
-  /* the "?" tips in like it's thinking */
-  .qmark span { display:inline-block; animation:qtilt 520ms var(--ease-out) 80ms both; }
-  @keyframes qtilt { 0% { transform:rotate(-24deg); } 55% { transform:rotate(10deg); } 100% { transform:rotate(0); } }
-  @media (hover:hover) and (pointer:fine) { .qmark:hover { transform:translate(-50%, -100%) scale(1.1); transition-duration:160ms; } }
-  .qmark:active { transform:translate(-50%, -100%) scale(.92); transition-duration:100ms; }
-  /* exit = the entrance in reverse: the blank swallows it */
-  .qmark.out { opacity:0; transform:translate(-50%, -100%) translateY(14px) scale(.35); transition:transform 260ms var(--ease-in-out), opacity 160ms var(--ease-out) 100ms; }
-
-  /* tip grows out of the spot where the "?" was */
-  .tip { position:absolute; max-width:300px; background:var(--pink); color:var(--pink-ink); font-size:14px; line-height:1.45; padding:10px 12px; border-radius:10px; z-index:11;
-    transform:translate(-50%, -100%); transform-origin:50% 100%;
-    transition:transform 200ms var(--ease-out), opacity 160ms var(--ease-out); }
-  @starting-style { .tip { opacity:0; transform:translate(-50%, -100%) translateY(6px) scale(.94); } }
-  .tip b { display:block; margin-bottom:3px; color:var(--line); }
-  .tip b, .tip span { transition:opacity 220ms var(--ease-out), transform 220ms var(--ease-out); }
-  .tip span { display:block; transition-delay:50ms; }
-  @starting-style { .tip b, .tip span { opacity:0; transform:translateY(4px); } }
-  /* tip leaves the way it came: a quick fade + small drop back toward the blank */
-  .tip.out { opacity:0; transform:translate(-50%, -100%) translateY(6px) scale(.96); transition:transform 180ms var(--ease-out), opacity 150ms var(--ease-out); }
-  @media (prefers-reduced-motion: reduce) {
-    .qmark, .tip, .tip b, .tip span { transition:opacity 150ms ease; }
-    @starting-style { .qmark, .tip { transform:translate(-50%, -100%); } .tip b, .tip span { transform:none; } }
-    .qmark::after, .qmark span { animation:none; }
-    .qmark.out, .tip.out, .qmark:hover, .qmark:active { transform:translate(-50%, -100%); }
-  }
-  .full { margin-top:8px; font-size:14px; }
-  .full summary { cursor:pointer; color:var(--pink); font-weight:600; list-style:none; user-select:none; }
-  .full summary::-webkit-details-marker { display:none; }
-  .full summary::after { content:" ▾"; display:inline-block; transition:transform .2s; }
-  .full[open] summary::after { transform:rotate(180deg); }
-  .full .body { margin-top:8px; padding:10px 12px; background:var(--card); border:2px solid var(--line); border-radius:10px; color:var(--ink); line-height:1.55; animation:slide .25s ease-out; }
-  .full .body p { margin:0 0 8px; } .full .body p:last-child { margin:0; }
-  .full .body .src { font-size:12px; color:var(--muted); margin-bottom:8px; }
-  @keyframes slide { from { opacity:0; transform:translateY(-8px); } }
-</style>
-<link rel="stylesheet" href="theme.css?v=36">
+<link rel="stylesheet" href="theme.css?v=38">
+<link rel="stylesheet" href="css/pages-c.css?v=2">
 <script src="head.js?v=1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;700&display=swap">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23eba3b8%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-family=%27Arial%27 font-weight=%27bold%27 font-size=%2738%27 fill=%27%231a1014%27 text-anchor=%27middle%27%3E%C4%84%3C/text%3E%3C/svg%3E">
 </head>
 <body>
-<main>
-  <div class="top">
-    <a class="back" href="app.html">← Atgal</a>
-    <a class="mode" id="modeLink" href="klaidos.html">Mano klaidos</a>
-  </div>
+<main class="ex">
   <h1 id="title">Rašyba</h1>
   <p class="sub" id="sub">Įrašyk praleistas raides. Žodžius skliaustuose parašyk kartu arba skyrium.</p>
   <div class="card">
-    <div class="progress" id="progress"></div>
+    <div class="meta"><div class="progress" id="progress"></div><a class="mode" id="modeLink" href="klaidos.html">Mano klaidos</a></div>
+    <div id="dailyRule"></div>
     <div class="sentence" id="sentence"></div>
+    <div class="result" id="result" aria-live="polite"></div>
     <div class="actions" id="actions">
       <button class="primary" id="check">Tikrinti</button>
-      <button class="secondary" id="next">Kitas sakinys</button>
+      <button class="secondary" id="next">Kitas</button>
     </div>
-    <div class="result" id="result"></div>
   </div>
 </main>
 <script src="shell.js?v=24"></script>
-<script src="game.js?v=2"></script>
-
-<script src="data.js?v=2x"></script>
-<script src="round.js?v=10"></script>
+<script src="game-core.js?v=1"></script>
+<script src="game.js?v=3"></script>
+<script src="data.js?v=3"></script>
+<script src="round.js?v=12"></script>
+<script src="daily.js?v=1"></script>
 <script>
 // ?klaidos = practise only blanks you got wrong before
 const MISTAKE_MODE = new URLSearchParams(location.search).has("klaidos");
+// ?daily = the daily set (daily.js): this page plays the run's rasyba items, one sentence each
+const DAILY = !MISTAKE_MODE && Daily.on;
 if (MISTAKE_MODE) {
   document.getElementById("title").textContent = "Mano klaidos";
-  document.getElementById("sub").textContent = "2 kartus teisingai iš eilės – klaida pataisyta.";
+  document.getElementById("sub").textContent = "2 kartus teisingai skirtingomis dienomis: klaida pataisyta.";
+  document.getElementById("title").classList.add("show");
+  document.getElementById("sub").classList.add("show");
   document.getElementById("modeLink").textContent = "Sąrašas";
 }
+if (DAILY) document.getElementById("modeLink").hidden = true;
 
 // fixing = { i, keys, given } while redoing a round's mistakes (see round.js): only keys are blanks
 let current = -1, parts = [], focused = null, checked = false, fixing = null;
@@ -179,7 +89,7 @@ function check() {
   const total = inputs.length, good = total - wrong.length;
   let html = `<div class="score">${fixing ? `Pataisyta ${good} / ${total}` : `${good} / ${total} teisingai`}</div>`;
   if (!wrong.length) html += `<div class="allok">${fixing ? "Viskas pataisyta!" : "Viskas teisingai!"}</div>`;
-  else if (!fixing) html += `<div class="hint">Pataisysi rato gale.</div>`;
+  else if (!fixing && !DAILY) html += `<div class="hint">Pataisysi rato gale.</div>`;
   // Your mistake → the right answer + rule, shown right after checking so you learn from it
   const mHtml = wrong.map(({ k, p, val }) => {
     const right = p.word ? p.ans : wordAround(parts, k, p.ans.split("/")[0]);
@@ -188,13 +98,14 @@ function check() {
   }).join("");
   const badKeys = [...(fixing?.bad || []).filter(k => !(k in given)), ...wrong.map(w => w.k)];
   document.getElementById("result").innerHTML = html + mHtml;
+  if (DAILY) return dailyChecked(wrong.map(w => w.k));
   roundAdd(good, total, mHtml, wrong.length ? { i: current, keys: wrong.map(w => w.k), given } : null, { i: current, keys: [], given: seen, bad: [...new Set(badKeys)] });
   updateModeLink();
 }
 
 // Show the mistake count in the top-right link
 function updateModeLink() {
-  if (MISTAKE_MODE) return;
+  if (MISTAKE_MODE || DAILY) return;
   const n = Object.keys(loadMistakes()).length;
   document.getElementById("modeLink").textContent = n ? `Mano klaidos (${n})` : "Mano klaidos";
 }
@@ -226,11 +137,11 @@ function showNoMistakes() {
 }
 
 document.getElementById("check").onclick = check;
-document.getElementById("next").onclick = roundNext;
+document.getElementById("next").onclick = () => goNext();
 const sentenceEl = document.getElementById("sentence");
 sentenceEl.addEventListener("focusin", e => { if (e.target.tagName === "INPUT") focused = e.target; });
 // Enter checks; after checking, Enter goes to the next sentence
-sentenceEl.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); if (e.repeat) return; checked ? roundNext() : check(); } });
+sentenceEl.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); if (e.repeat) return; checked ? goNext() : check(); } });
 arrowKeys(sentenceEl);
 
 // Hold the mouse on a blank for 1 s → "?" appears above it → click shows which rule to use
@@ -284,10 +195,48 @@ document.addEventListener("click", e => { if (!e.target.closest(".qmark, .tip"))
 addEventListener("resize", () => hideHint());
 document.addEventListener("keydown", e => { if (e.key === "Escape") hideHint(); });
 
-roundStart(() => Math.min(ROUND_SIZE, pool().length), "rasyba.html?klaidos", pickNext, fix => load(fix.i, fix.keys ? fix : null), showNoMistakes);
-roundGo(0);
+// ---------- daily set ----------
+let dcur = null, dWrong = [];
+function dailyPlay() {
+  dcur = Daily.current("rasyba");
+  if (!dcur) return;
+  const si = +dcur.items[0].id.split(":")[1];
+  if (!SENTENCES[si]) return Daily.advance(dcur, {}, "rasyba", dailyPlay);   // a sentence that is gone: skip it
+  dWrong = [];
+  load(si);
+  document.getElementById("progress").innerHTML = Daily.progress(dcur);
+  // a mistake missed 3 times: its rule comes first
+  document.getElementById("dailyRule").innerHTML = Daily.ruleCard(dcur, it => {
+    const p = parts[+it.id.split(":")[2]];
+    return p && p.t === undefined ? { title: CATS[p.cat]?.name || "", text: p.rule } : null;
+  });
+  // no skipping in the daily set: Kitas shows after Tikrinti
+  document.getElementById("actions").style.display = "";
+  document.getElementById("check").style.display = "";
+  document.getElementById("next").style.display = "none";
+  scrollTo(0, 0);
+}
+function dailyChecked(wrongKeys) {
+  dWrong = wrongKeys;
+  const n = document.getElementById("next");
+  n.textContent = Daily.isLast(dcur) ? "Baigti" : "Kitas";
+  n.style.display = "";
+}
+function goNext() {
+  if (!DAILY) return roundNext();
+  if (!checked || !dcur) return;
+  const oks = {};
+  for (const it of dcur.items) oks[it.id] = !dWrong.includes(+it.id.split(":")[2]);
+  Daily.advance(dcur, oks, "rasyba", dailyPlay);
+}
+
+if (DAILY) dailyPlay();
+else {
+  roundStart(() => Math.min(ROUND_SIZE, pool().length), "rasyba.html?klaidos", pickNext, fix => load(fix.i, fix.keys ? fix : null), showNoMistakes);
+  roundGo(0);
+}
 </script>
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="auth-config.js"></script><script defer src="auth.js?v=6"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="auth-config.js"></script><script defer src="auth.js?v=7"></script>
 <script src="hyphen.js?v=2"></script>
 <script src="dev.js?v=2"></script>
 <script src="motion.js?v=11"></script>
