@@ -5,7 +5,7 @@
 const PR_MODES = {
   kartu: {
     name: "Kartu ar atskirai",
-    sub: "Kaip rašyti žodį vietoj ___ – kartu ar atskirai?",
+    sub: "Kartu ar atskirai?",
     items: [
       { s: "Uždavinys buvo ___, o labai sunkus.", o: ["nelengvas", "ne lengvas"], a: 1, r: "Kai prieštaraujama (… ne lengvas, o sunkus), ne rašomas atskirai nuo visų kalbos dalių." },
       { s: "Po ilgos dienos jis grįžo ___ ir pavargęs.", o: ["nelinksmas", "ne linksmas"], a: 0, r: "Ne su būdvardžiais rašomas kartu, kai nėra priešpriešos." },
@@ -55,7 +55,7 @@ const PR_MODES = {
   // from his tests and notes (2026-10-25)
   kultura: {
     name: "Kalbos kultūra",
-    sub: "Kuri forma taisyklinga? Dažniausios kalbos klaidos iš tavo testų.",
+    sub: "Kuri forma taisyklinga?",
     items: [
       { s: "Į koncertą atėjo ___ žmonių.", o: ["virš šimto", "daugiau nei šimtas"], a: 1, r: "„Virš“ kiekiui reikšti – klaida. Sakoma: daugiau nei (negu), per, su viršum." },
       { s: "Prikasėme ___ bulvių.", o: ["per tris tonas", "virš trijų tonų"], a: 0, r: "„Virš“ kiekiui reikšti – klaida: per (apie, daugiau nei) tris tonas." },
@@ -148,4 +148,5 @@ function prRecord(mode, i, ok, given) {
   if (ok) { if (m[id] && ++m[id].streak >= 2) delete m[id]; }
   else m[id] = { wrong: (m[id]?.wrong || 0) + 1, streak: 0, last: given };
   prSave(m);
+  window.gameAward?.(mode, id, ok);
 }

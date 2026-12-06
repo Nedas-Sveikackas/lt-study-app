@@ -48,15 +48,16 @@
   @media (prefers-reduced-motion: reduce) { .skel { animation:none; } }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400..900&display=swap">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23ffc800%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-family=%27Arial%27 font-weight=%27bold%27 font-size=%2738%27 fill=%27%231a1400%27 text-anchor=%27middle%27%3E%C4%84%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="theme.css?v=31">
-<script>try { const s = JSON.parse(localStorage.getItem("settings")) || {}; for (const k in s) if (s[k]) document.documentElement.classList.add("set-" + k); } catch {}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%239fb4ff%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-family=%27Arial%27 font-weight=%27bold%27 font-size=%2738%27 fill=%27%231a1400%27 text-anchor=%27middle%27%3E%C4%84%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="theme.css?v=33">
+<script>try { const s = JSON.parse(localStorage.getItem("settings")) || {}; for (const k in s) if (s[k]) document.documentElement.classList.add("set-" + k); } catch {}
+try { const f = location.pathname.split("/").pop(), h = location.hash.slice(1), t = { "rasyba.html": "rasyba", "skyryba.html": "skyryba", "test.html": "test" }[f] || (f === "pratimai.html" ? (["rusis", "kultura"].includes(h) ? h : "kartu") : ""); if (t) document.documentElement.dataset.topic = t; } catch {}</script>
 </head>
 <body>
 <main>
-  <h1>Patikrink nuotrauką</h1>
-  <p class="sub">Nufotografuok ranka parašytą tekstą arba įkelk nuotrauką. AI suras rašybos ir skyrybos klaidas.</p>
+  <h1>Nuotrauka</h1>
+  <p class="sub">Nufotografuok tekstą – rasime klaidas.</p>
   <label class="drop" id="drop">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
     <b>Pasirink nuotrauką</b>
@@ -73,7 +74,8 @@
   <p id="status" role="status"></p>
   <div id="out"></div>
 </main>
-<script src="shell.js?v=20"></script>
+<script src="shell.js?v=22"></script>
+<script src="game.js?v=2"></script>
 <script src="photo-ai.js?v=2"></script>
 <script>
 (() => {
@@ -127,7 +129,7 @@
       const list = await window.checkPhoto(photo);
       if (run !== seq) return;
       out.innerHTML = list.length
-        ? `<h2>Rastos klaidos: ${list.length}</h2>` + list.map(m =>
+        ? `<h2>Klaidos: ${list.length}</h2>` + list.map(m =>
             `<div class="fix"><div class="w"><s>${esc(m.wrong)}</s> → <b>${esc(m.right)}</b></div>${m.why ? `<p>${esc(m.why)}</p>` : ""}</div>`).join("")
         : '<div class="none">Klaidų nerasta.</div>';
       say(list.length ? `Rastos klaidos: ${list.length}.` : "Klaidų nerasta.", false, true);
@@ -141,7 +143,7 @@
   };
 })();
 </script>
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="auth-config.js"></script><script defer src="auth.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="auth-config.js"></script><script defer src="auth.js?v=6"></script>
 <script src="dev.js"></script>
 <script src="motion.js?v=11"></script>
 </body>

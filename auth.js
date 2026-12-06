@@ -6,11 +6,18 @@
   // keepalive so the last save still goes out when the page is closed
   const sb = supabase.createClient(cfg.url, cfg.anonKey, { global: { fetch: (u, o) => fetch(u, { ...o, keepalive: true }) } });
   window.sbAuth = sb; // login.js (index.html) uses the same client
-  const KEYS = ["rasyba-mistakes", "rasyba-fixed", "skyryba-mistakes", "skyryba-fixed", "pratimai-mistakes"];
+  const KEYS = ["rasyba-mistakes", "rasyba-fixed", "skyryba-mistakes", "skyryba-fixed", "pratimai-mistakes", "game"];
   const DIRTY = "sync-dirty", OWNER = "sync-owner";
   const read = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } };
   const snapshot = () => Object.fromEntries(KEYS.map(k => [k, read(k)]));
-  const sig = o => KEYS.map(k => Object.keys(o[k] || {}).sort().join()).join("|");
+  // game's keys never change (xp, days, done), so its numbers go into the signature too
+  const sig = o => KEYS.map(k => Object.keys(o[k] || {}).sort().join()).join("|") + `|${o.game?.xp || 0}|${o.game?.days?.length || 0}`;
+  // XP and streak days from two devices: keep the most XP, all practised days and everything solved on either side
+  const mergeGame = (a = {}, b = {}) => {
+    const done = { ...(a.done || {}) };
+    for (const t in b.done || {}) done[t] = { ...(done[t] || {}), ...b.done[t] };
+    return { xp: Math.max(a.xp || 0, b.xp || 0), days: [...new Set([...(a.days || []), ...(b.days || [])])].sort().slice(-400), done };
+  };
   let user = null, timer = null;
 
   async function push() {
@@ -32,13 +39,16 @@
     if (owner !== user.id) {
       // never logged in here = keep this browser's mistakes too; another account's leftovers = drop them
       out = {};
-      for (const k of KEYS) out[k] = owner ? { ...(cloud?.[k] || {}) } : { ...(cloud?.[k] || {}), ...local[k] };
+      for (const k of KEYS) out[k] = owner ? { ...(cloud?.[k] || {}) } : k === "game" ? mergeGame(cloud?.game, local.game) : { ...(cloud?.[k] || {}), ...local[k] };
       for (const [m, f] of [["rasyba-mistakes", "rasyba-fixed"], ["skyryba-mistakes", "skyryba-fixed"]])
         for (const id in out[m]) if (out[f][id]) (owner || !(id in local[f]) || id in local[m]) ? delete out[f][id] : delete out[m][id];
       localStorage.setItem(OWNER, user.id);
-    } else if (localStorage.getItem(DIRTY) || !cloud) {
+    } else if (!cloud) {
       return push();
-    } else out = cloud;
+    } else if (localStorage.getItem(DIRTY)) {
+      // unsaved local changes win, but XP / days from another device are joined in, not overwritten
+      out = { ...local, game: mergeGame(cloud.game, local.game) };
+    } else out = { ...cloud, game: mergeGame(cloud.game, local.game) };
     KEYS.forEach(k => localStorage.setItem(k, JSON.stringify(out[k] || {})));
     await push();
     // not on the login page: a reload there would drop a password-reset link before login.js reads it
@@ -69,7 +79,8 @@
     const name = user.user_metadata?.full_name || "";
     box.innerHTML = `<small>${esc(user.email)}</small>` +
       `<form><label for="spName">Vardas</label><div><input id="spName" name="n" value="${esc(name)}" autocomplete="given-name" maxlength="60"><button type="submit">Išsaugoti</button></div></form>` +
-      `<button type="button" class="sp-pass">Keisti slaptažodį</button><p class="sp-msg" role="status"></p>`;
+      `<button type="button" class="sp-pass">Keisti slaptažodį</button><button type="button" class="sp-out">Atsijungti</button><p class="sp-msg" role="status"></p>`;
+    box.querySelector(".sp-out").onclick = async () => { clearTimeout(timer); await push(); await sb.auth.signOut({ scope: "local" }); location.replace("index.html"); };
     const msg = box.querySelector(".sp-msg"), say = (t, ok) => { msg.textContent = t; msg.classList.toggle("bad", !ok); };
     box.querySelector("form").onsubmit = async e => {
       e.preventDefault();

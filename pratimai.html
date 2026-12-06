@@ -18,7 +18,7 @@
   .card { background:var(--card); border:2px solid var(--line); border-radius:16px; padding:22px; }
   .progress { position:relative; height:26px; margin:-6px 0 14px; font-size:13px; color:var(--muted); }
   .progress span { position:relative; z-index:1; }
-  .progress i { position:absolute; left:0; bottom:0; height:4px; background:var(--accent); border-radius:999px; transition:width .3s ease; z-index:1; }
+  .progress i { position:absolute; left:0; bottom:0; height:4px; background:var(--accent); border-radius:999px; z-index:1; }
   .progress::after { content:""; position:absolute; left:0; right:0; bottom:0; height:4px; background:var(--line); border-radius:999px; }
   .q { font-size:20px; line-height:1.7; min-height:3.4em; }
   .slot { display:inline-block; min-width:4ch; padding:0 6px; border-bottom:2px solid var(--accent); background:var(--sky-soft); border-radius:6px 6px 0 0; text-align:center; }
@@ -55,10 +55,11 @@
   .opt, .slot { white-space:nowrap; }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400..900&display=swap">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23ffc800%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-family=%27Arial%27 font-weight=%27bold%27 font-size=%2738%27 fill=%27%231a1400%27 text-anchor=%27middle%27%3E%C4%84%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="theme.css?v=31">
-<script>try { const s = JSON.parse(localStorage.getItem("settings")) || {}; for (const k in s) if (s[k]) document.documentElement.classList.add("set-" + k); } catch {}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%239fb4ff%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-family=%27Arial%27 font-weight=%27bold%27 font-size=%2738%27 fill=%27%231a1400%27 text-anchor=%27middle%27%3E%C4%84%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="theme.css?v=33">
+<script>try { const s = JSON.parse(localStorage.getItem("settings")) || {}; for (const k in s) if (s[k]) document.documentElement.classList.add("set-" + k); } catch {}
+try { const f = location.pathname.split("/").pop(), h = location.hash.slice(1), t = { "rasyba.html": "rasyba", "skyryba.html": "skyryba", "test.html": "test" }[f] || (f === "pratimai.html" ? (["rusis", "kultura"].includes(h) ? h : "kartu") : ""); if (t) document.documentElement.dataset.topic = t; } catch {}</script>
 </head>
 <body>
 <main>
@@ -68,10 +69,11 @@
   <div class="tabs" id="tabs"></div>
   <div class="card" id="card"></div>
 </main>
-<script src="shell.js?v=20"></script>
+<script src="shell.js?v=22"></script>
+<script src="game.js?v=2"></script>
 
-<script src="data.js?v=2"></script>
-<script src="pratimai-data.js?v=3"></script>
+<script src="data.js?v=2x"></script>
+<script src="pratimai-data.js?v=3x"></script>
 <script>
 // One round = 5 questions of one mode; "klaidos" = only questions you got wrong before
 const ROUND = 5;
@@ -184,7 +186,7 @@ document.addEventListener("keydown", e => {
 });
 newRound();
 </script>
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="auth-config.js"></script><script defer src="auth.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="auth-config.js"></script><script defer src="auth.js?v=6"></script>
 <script src="hyphen.js?v=2"></script>
 <script src="dev.js"></script>
 <script src="motion.js?v=11"></script>

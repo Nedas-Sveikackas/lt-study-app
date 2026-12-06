@@ -43,7 +43,7 @@
   .good .r { color:var(--muted); font-size:14px; margin-top:4px; }
   .progress { position:relative; height:26px; margin:-6px 0 14px; font-size:13px; color:var(--muted); }
   .progress span { position:relative; z-index:1; }
-  .progress i { position:absolute; left:0; bottom:0; height:4px; background:var(--accent); border-radius:999px; transition:width .3s ease; z-index:1; }
+  .progress i { position:absolute; left:0; bottom:0; height:4px; background:var(--accent); border-radius:999px; z-index:1; }
   .progress::after { content:""; position:absolute; left:0; right:0; bottom:0; height:4px; background:var(--line); border-radius:999px; }
   .kept { color:var(--ok); }
   .rsum { text-align:center; padding:10px 0 6px; }
@@ -101,19 +101,20 @@
   @keyframes slide { from { opacity:0; transform:translateY(-8px); } }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400..900&display=swap">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23ffc800%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-family=%27Arial%27 font-weight=%27bold%27 font-size=%2738%27 fill=%27%231a1400%27 text-anchor=%27middle%27%3E%C4%84%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="theme.css?v=31">
-<script>try { const s = JSON.parse(localStorage.getItem("settings")) || {}; for (const k in s) if (s[k]) document.documentElement.classList.add("set-" + k); } catch {}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%239fb4ff%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-family=%27Arial%27 font-weight=%27bold%27 font-size=%2738%27 fill=%27%231a1400%27 text-anchor=%27middle%27%3E%C4%84%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="theme.css?v=33">
+<script>try { const s = JSON.parse(localStorage.getItem("settings")) || {}; for (const k in s) if (s[k]) document.documentElement.classList.add("set-" + k); } catch {}
+try { const f = location.pathname.split("/").pop(), h = location.hash.slice(1), t = { "rasyba.html": "rasyba", "skyryba.html": "skyryba", "test.html": "test" }[f] || (f === "pratimai.html" ? (["rusis", "kultura"].includes(h) ? h : "kartu") : ""); if (t) document.documentElement.dataset.topic = t; } catch {}</script>
 </head>
 <body>
 <main>
   <div class="top">
-    <a class="back" href="app.html">← Visos temos</a>
+    <a class="back" href="app.html">← Atgal</a>
     <a class="mode" id="modeLink" href="klaidos.html">Mano klaidos</a>
   </div>
-  <h1 id="title">Rašybos treniruoklis</h1>
-  <p class="sub" id="sub">Įrašyk praleistas raides. Skliaustuose esančius žodžius parašyk kartu arba skyrium. Užlaikyk pelę ant langelio 1 sek. – atsiras užuomina.</p>
+  <h1 id="title">Rašyba</h1>
+  <p class="sub" id="sub">Įrašyk praleistas raides. Žodžius skliaustuose parašyk kartu arba skyrium.</p>
   <div class="card">
     <div class="progress" id="progress"></div>
     <div class="sentence" id="sentence"></div>
@@ -124,17 +125,18 @@
     <div class="result" id="result"></div>
   </div>
 </main>
-<script src="shell.js?v=20"></script>
+<script src="shell.js?v=22"></script>
+<script src="game.js?v=2"></script>
 
-<script src="data.js?v=2"></script>
-<script src="round.js?v=8"></script>
+<script src="data.js?v=2x"></script>
+<script src="round.js?v=10"></script>
 <script>
 // ?klaidos = practise only blanks you got wrong before
 const MISTAKE_MODE = new URLSearchParams(location.search).has("klaidos");
 if (MISTAKE_MODE) {
-  document.getElementById("title").textContent = "Klaidų treniruotė";
-  document.getElementById("sub").textContent = "Sakiniai, kuriuose suklydai. Užpildyk visus langelius – atsakyk teisingai 2 kartus iš eilės ir klaida keliauja į pataisytas.";
-  document.getElementById("modeLink").textContent = "Klaidų sąrašas";
+  document.getElementById("title").textContent = "Mano klaidos";
+  document.getElementById("sub").textContent = "2 kartus teisingai iš eilės – klaida pataisyta.";
+  document.getElementById("modeLink").textContent = "Sąrašas";
 }
 
 // fixing = { i, keys, given } while redoing a round's mistakes (see round.js): only keys are blanks
@@ -180,7 +182,7 @@ function check() {
   const total = inputs.length, good = total - wrong.length;
   let html = `<div class="score">${fixing ? `Pataisyta ${good} / ${total}` : `${good} / ${total} teisingai`}</div>`;
   if (!wrong.length) html += `<div class="allok">${fixing ? "Viskas pataisyta!" : "Viskas teisingai!"}</div>`;
-  else if (!fixing) html += `<div class="hint">Klaidas galėsi pataisyti, kai baigsi visus sakinius.</div>`;
+  else if (!fixing) html += `<div class="hint">Pataisysi rato gale.</div>`;
   // Your mistake → the right answer + rule, shown right after checking so you learn from it
   const mHtml = wrong.map(({ k, p, val }) => {
     const right = p.word ? p.ans : wordAround(parts, k, p.ans.split("/")[0]);
@@ -289,7 +291,7 @@ roundStart(() => Math.min(ROUND_SIZE, pool().length), "rasyba.html?klaidos", pic
 roundGo(0);
 </script>
 <script src="demo-report.js"></script><!-- DEMO: remove later -->
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="auth-config.js"></script><script defer src="auth.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="auth-config.js"></script><script defer src="auth.js?v=6"></script>
 <script src="hyphen.js?v=2"></script>
 <script src="dev.js"></script>
 <script src="motion.js?v=11"></script>

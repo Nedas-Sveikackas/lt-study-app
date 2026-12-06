@@ -25,7 +25,7 @@
     ask: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2.5 21.5z"/><path d="M9.3 9a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.6-2.7 2.6M12 16.5h.01"/>',
   };
   const items = [
-    ["app.html", "Apžvalga", "home"], ["rasyba.html", "Rašyba", "pen"], ["skyryba.html", "Skyryba", "comma"],
+    ["app.html", "Pradžia", "home"], ["rasyba.html", "Rašyba", "pen"], ["skyryba.html", "Skyryba", "comma"],
     ["test.html", "Testas", "clock"], ["klaidos.html", "Klaidos", "chat"], ["nuotrauka.html", "Nuotrauka", "camera"],
     ["pratimai.html#kartu", "Kartu ar atskirai", "join"], ["pratimai.html#rusis", "Sakinio rūšis", "list"],
     ["pratimai.html#kultura", "Kalbos kultūra", "check"],
@@ -33,13 +33,19 @@
   // pratimai.html is 3 sections, told apart by #kartu / #rusis / #kultura
   const here = () => page === "pratimai.html" ? "pratimai.html#" + (location.hash.slice(1) || "kartu") : page;
   const cur = items.find(i => i[0] === here()) || ["", "Treniruoklis"];
+  // each topic has its own colour (theme.css --c-*); <html data-topic> recolours the page's buttons, focus and progress.
+  // The page's <head> sets it before first paint; here it only follows #kartu / #rusis / #kultura changes.
+  const TOPIC = { "rasyba.html": "rasyba", "skyryba.html": "skyryba", "test.html": "test", "pratimai.html#kartu": "kartu", "pratimai.html#rusis": "rusis", "pratimai.html#kultura": "kultura" };
+  const tcol = href => TOPIC[href] ? ` style="--t:var(--c-${TOPIC[href]})"` : "";
+  const setTopic = () => { const t = TOPIC[here()]; t ? document.documentElement.dataset.topic = t : delete document.documentElement.dataset.topic; };
+  setTopic();
   // sidebar: Apžvalga, the "Pratimai" group (folds open; in the icon rail it's a flyout), then Klaidos + Nuotrauka
   const isPr = i => !["app.html", "klaidos.html", "nuotrauka.html"].includes(i[0]);
   const svg = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
   const on = href => href === cur[0] ? ' class="on" aria-current="page"' : "";
-  const link = ([href, label, ic]) => `<a href="${href}"${on(href)} data-label="${label}">${svg(ic)}<span class="sl">${label}</span>${href === "klaidos.html" && n ? `<b>${n > 99 ? "99+" : n}</b>` : ""}</a>`;
+  const link = ([href, label, ic]) => `<a href="${href}"${on(href)}${tcol(href)} data-label="${label}">${svg(ic)}<span class="sl">${label}</span>${href === "klaidos.html" && n ? `<b>${n > 99 ? "99+" : n}</b>` : ""}</a>`;
   // exercise rows: label left, icon in a small round badge right (yellow on the current page)
-  const sub = ([href, label, ic]) => `<a href="${href}"${on(href)}><span class="sl">${label}</span><i>${svg(ic)}</i></a>`;
+  const sub = ([href, label, ic]) => `<a href="${href}"${on(href)}${tcol(href)}><span class="sl">${label}</span><i>${svg(ic)}</i></a>`;
   const top = items.filter(i => !isPr(i));
   const GKEY = "sidebar-pratimai";
   let gOpen = isPr(cur) && cur[0] !== "";
@@ -61,13 +67,12 @@
         </div>
         ${top.slice(1).map(link).join("")}
       </nav>
-      <div class="stip"><b>Patarimas</b>Klaida laikoma pataisyta, kai toje vietoje atsakai teisingai 2 kartus iš eilės.</div>
     </aside>
     <div class="sdim" id="sdim"></div>
     <div class="smain">
       <header class="tbar">
         <button class="sburger" id="sburger" type="button" aria-label="Rodyti arba slėpti meniu" aria-controls="sbar" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-        ${page === "app.html" ? "" : `<a class="sback" href="app.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Apžvalga</a>`}
+        ${page === "app.html" ? "" : `<a class="sback" href="app.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Pradžia</a>`}
         <div class="crumb"><a href="app.html">Treniruoklis</a><span>/</span><b>${cur[1]}</b></div>
         <details class="sset" id="sset">
           <summary aria-label="Nustatymai" title="Nustatymai"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.3a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.7l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.7v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></summary>
@@ -84,6 +89,16 @@
     </div>`;
   main.before(shell);
   shell.querySelector(".smain").appendChild(main);
+  // phone: a bottom tab bar replaces the side menu (topics are picked from the tiles on Pradžia)
+  if (!landing) {
+    const tabs = [["app.html", "Pradžia", "home"], ["klaidos.html", "Klaidos", "chat"], ["test.html", "Testas", "clock"], ["nuotrauka.html", "Nuotrauka", "camera"]];
+    const nav = document.createElement("nav");
+    nav.className = "tabbar";
+    nav.setAttribute("aria-label", "Meniu");
+    const tabNow = new URLSearchParams(location.search).has("klaidos") ? "klaidos.html" : page;
+    nav.innerHTML = tabs.map(([href, label, ic]) => `<a href="${href}"${href === tabNow || (href === "app.html" && tabNow === page && cur[0] && isPr(cur) && page !== "test.html") ? ' class="on"' : ""}${href === tabNow ? ' aria-current="page"' : ""}>${svg(ic)}<span>${label}</span>${href === "klaidos.html" && n ? `<b>${n > 99 ? "99+" : n}</b>` : ""}</a>`).join("");
+    shell.after(nav);
+  }
   // ⚙ settings: each switch is a class on <html> (set-big = larger text, set-calm = less motion; the <head> line applies them before first paint), remembered per device
   const SET = "settings";
   let set = {};
@@ -120,6 +135,7 @@
   addEventListener("hashchange", () => {
     const now = items.find(i => i[0] === here());
     if (!now) return;
+    setTopic();
     shell.querySelectorAll(".sbar nav a").forEach(a => { const on = a.getAttribute("href") === now[0]; a.classList.toggle("on", on); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
     const crumb = shell.querySelector(".crumb b"); if (crumb) crumb.textContent = now[1];
     // a same-page link: close the drawer / flyout, keep the current row visible

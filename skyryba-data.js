@@ -287,4 +287,5 @@ function skRecord(si, g, ok, given) {
   if (ok) { if (m[id] && ++m[id].streak >= 2) { f[id] = { wrong: m[id].wrong, last: m[id].last, fixed: Date.now() }; delete m[id]; } }
   else { m[id] = { wrong: (m[id]?.wrong || f[id]?.wrong || 0) + 1, streak: 0, last: given }; delete f[id]; }
   skSaveMistakes(m); skSaveMistakes(f, SK_FIXED_KEY);
+  window.gameAward?.("skyryba", id, ok && !skParse(SK_SENTENCES[si] || "").gaps?.[g]?.def);
 }

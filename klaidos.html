@@ -89,22 +89,24 @@
   @media (max-width:1110px) { .cols { grid-template-columns:1fr; gap:0; } .cat-line { grid-template-columns:minmax(0,1fr) 56px 80px; gap:10px; font-size:14px; } .cols .card { grid-auto-rows:auto; } .cols .word .w { padding-right:0; } .cols .word .full summary { position:static; margin-top:4px; } }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400..900&display=swap">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23ffc800%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-family=%27Arial%27 font-weight=%27bold%27 font-size=%2738%27 fill=%27%231a1400%27 text-anchor=%27middle%27%3E%C4%84%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="theme.css?v=31">
-<script>try { const s = JSON.parse(localStorage.getItem("settings")) || {}; for (const k in s) if (s[k]) document.documentElement.classList.add("set-" + k); } catch {}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%239fb4ff%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-family=%27Arial%27 font-weight=%27bold%27 font-size=%2738%27 fill=%27%231a1400%27 text-anchor=%27middle%27%3E%C4%84%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="theme.css?v=33">
+<script>try { const s = JSON.parse(localStorage.getItem("settings")) || {}; for (const k in s) if (s[k]) document.documentElement.classList.add("set-" + k); } catch {}
+try { const f = location.pathname.split("/").pop(), h = location.hash.slice(1), t = { "rasyba.html": "rasyba", "skyryba.html": "skyryba", "test.html": "test" }[f] || (f === "pratimai.html" ? (["rusis", "kultura"].includes(h) ? h : "kartu") : ""); if (t) document.documentElement.dataset.topic = t; } catch {}</script>
 </head>
 <body>
 <main>
   <a class="back" href="app.html">← Visos temos</a>
-    <h1>Mano klaidos</h1>
-  <p class="sub">Čia kaupiasi vietos, kuriose suklydai. Atsakyk teisingai 2 kartus iš eilės – klaida keliauja į pataisytas.</p>
+    <h1>Klaidos</h1>
+  <p class="sub">2 kartus teisingai iš eilės – klaida pataisyta.</p>
   <div id="content"></div>
 </main>
-<script src="shell.js?v=20"></script>
+<script src="shell.js?v=22"></script>
+<script src="game.js?v=2"></script>
 
-<script src="data.js?v=2"></script>
-<script src="skyryba-data.js?v=3"></script>
+<script src="data.js?v=2x"></script>
+<script src="skyryba-data.js?v=3x"></script>
 <script>
 const plural = n => n % 10 === 1 && n % 100 !== 11 ? "klaida" : (n % 10 === 0 || (n % 100 > 10 && n % 100 < 20)) ? "klaidų" : "klaidos";
 
@@ -178,7 +180,7 @@ function showPage(list) {
 function render() {
   const sec = SECTIONS[tab], items = sec.items(), fixed = sec.items(true).sort((a, b) => b.fixed - a.fixed);
   const fixedHtml = !fixed.length ? "" : `
-    <h2>Pataisytos klaidos (${fixed.length})</h2>
+    <h2>Pataisytos (${fixed.length})</h2>
     ${fixed.map(it => `<div class="word fixed"><div class="w">${fixLine(it.yours, it.right)}<small>buvo suklysta ${it.wrong} k.</small></div><div class="r">${esc(it.rule)}</div>${it.full}</div>`).join("")}
     <button class="btn ghost" id="clearFixed">Išvalyti pataisytų klaidų sąrašą</button>`;
   const counts = Object.fromEntries(Object.entries(SECTIONS).map(([k, s]) => [k, s.items().length]));
@@ -205,7 +207,7 @@ function render() {
       <div class="cat-line">${esc(c.name || "Kita")}<div class="bar"><i style="width:${Math.round(c.n / max * 100)}%"></i></div><span>${c.n} ${plural(c.n)}</span></div>`).join("")}
     </div>
     </div><div>
-    <h2>Dažniausiai pasikartojančios klaidos</h2>
+    <h2>Dažniausios</h2>
     <div class="list">${pages("items", items, it => `<div class="word"><div class="w">${fixLine(it.yours, it.right)}<small>×${it.wrong}</small></div><div class="r" title="${esc(it.rule)}">${esc(it.rule)}</div>${it.full}</div>`)}</div>
     ${pager("items", items.length)}
     </div></div>
@@ -236,7 +238,7 @@ document.getElementById("content").addEventListener("click", e => {
 });
 render();
 </script>
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="auth-config.js"></script><script defer src="auth.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="auth-config.js"></script><script defer src="auth.js?v=6"></script>
 <script src="hyphen.js?v=2"></script>
 <script src="dev.js"></script>
 <script src="motion.js?v=11"></script>

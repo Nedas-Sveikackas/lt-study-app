@@ -373,6 +373,7 @@ function recordAnswer(si, k, ok, given) {
     delete f[id];
   }
   saveMistakes(m); saveMistakes(f, FIXED_KEY);
+  window.gameAward?.("rasyba", id, ok);
 }
 
 // Full rule for each rule type, from the official VLKK rules (content/vlkk/rasyba-2022.pdf)

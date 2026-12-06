@@ -49,9 +49,9 @@
   .gap.set { background:var(--accent-softer); }
   .picker { position:absolute; display:flex; gap:4px; padding:5px; background:var(--pop); border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,.18); transform:translate(-50%, -100%); z-index:10; }
   .picker::after { content:""; position:absolute; left:50%; bottom:-5px; width:10px; height:10px; background:var(--pop); transform:translateX(-50%) rotate(45deg); }
-  .picker button { width:36px; height:36px; border:none; border-radius:8px; background:#202f36; color:var(--ink); font:inherit; font-size:20px; font-weight:700; cursor:pointer; position:relative; z-index:1; }
+  .picker button { width:36px; height:36px; border:none; border-radius:8px; background:var(--sky-soft); color:var(--ink); font:inherit; font-size:20px; font-weight:700; cursor:pointer; position:relative; z-index:1; }
   .picker button:hover { background:var(--accent); }
-  .picker button.cur { background:#2b3d45; box-shadow:inset 0 0 0 2px var(--sky); }
+  .picker button.cur { background:var(--topic-soft); box-shadow:inset 0 0 0 2px var(--sky); }
 
   /* results */
   .score { text-align:center; padding:28px 22px; }
@@ -76,17 +76,19 @@
   @keyframes slide { from { opacity:0; transform:translateY(-8px); } }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400..900&display=swap">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23ffc800%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-family=%27Arial%27 font-weight=%27bold%27 font-size=%2738%27 fill=%27%231a1400%27 text-anchor=%27middle%27%3E%C4%84%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="theme.css?v=31">
-<script>try { const s = JSON.parse(localStorage.getItem("settings")) || {}; for (const k in s) if (s[k]) document.documentElement.classList.add("set-" + k); } catch {}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%239fb4ff%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-family=%27Arial%27 font-weight=%27bold%27 font-size=%2738%27 fill=%27%231a1400%27 text-anchor=%27middle%27%3E%C4%84%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="theme.css?v=33">
+<script>try { const s = JSON.parse(localStorage.getItem("settings")) || {}; for (const k in s) if (s[k]) document.documentElement.classList.add("set-" + k); } catch {}
+try { const f = location.pathname.split("/").pop(), h = location.hash.slice(1), t = { "rasyba.html": "rasyba", "skyryba.html": "skyryba", "test.html": "test" }[f] || (f === "pratimai.html" ? (["rusis", "kultura"].includes(h) ? h : "kartu") : ""); if (t) document.documentElement.dataset.topic = t; } catch {}</script>
 </head>
 <body>
 <main id="app"></main>
-<script src="shell.js?v=20"></script>
+<script src="shell.js?v=22"></script>
+<script src="game.js?v=2"></script>
 
-<script src="data.js?v=2"></script>
-<script src="skyryba-data.js?v=3"></script>
+<script src="data.js?v=2x"></script>
+<script src="skyryba-data.js?v=3x"></script>
 <script>
 const COUNT = 10, MINUTES = 15;
 const MARKS = ["", ",", "–", ":"];
@@ -105,7 +107,7 @@ function startScreen() {
   app.innerHTML = `
     <a class="back" href="app.html">← Visos temos</a>
     <h1>Testas</h1>
-    <p class="sub">${COUNT} atsitiktinių sakinių per ${MINUTES} minučių. Atsakymai parodomi tik pabaigoje.</p>
+    <p class="sub">${COUNT} sakinių, ${MINUTES} min. Atsakymai – pabaigoje.</p>
     <div class="choices">
       <button class="choice" data-t="r"><b>Rašyba</b><span>Praleistos raidės, kartu ar skyrium</span></button>
       <button class="choice" data-t="s"><b>Skyryba</b><span>Kableliai, brūkšniai, dvitaškiai</span></button>
@@ -269,6 +271,7 @@ function grade(it, ans, redo) {
         yours: p.word ? (val || "—") : wordAround(parts, k, val || "_")
       });
       if (save(ok) && (val || !redo)) recordAnswer(it.i, k, ok, val || "—");
+      else if (ok && redo && val) window.gameAward?.("rasyba", it.i + ":" + k, true); // fixing a test mistake still earns XP
     });
   } else {
     const s = skParse(SK_SENTENCES[it.i]), a = s.words;
@@ -285,6 +288,7 @@ function grade(it, ans, redo) {
         out.mistakes.push({ key: g, rule: gap.rule, full: skFullRule(gap.cat), right: gap.ans.map(x => skJoin(a[g], x, a[g + 1])).join("  arba  "), yours: skJoin(a[g], v, a[g + 1]) });
       }
       if ((!gap.def || !ok || (it.i + ":" + g) in skLoadMistakes()) && save(ok)) skRecord(it.i, g, ok, v);
+      else if (ok && redo && !gap.def) window.gameAward?.("skyryba", it.i + ":" + g, true);
     });
   }
   return out;
@@ -321,8 +325,8 @@ function renderResults(res) {
   hidePicker();
   app.innerHTML = `
     <a class="back" href="app.html">← Visos temos</a>
-    <h1>${res.redo ? "Taisymo rezultatas" : "Testo rezultatas"}</h1>
-    ${res.timeUp ? `<p class="sub">Laikas baigėsi – testas užbaigtas automatiškai.</p>` : ""}
+    <h1>${res.redo ? "Taisymas" : "Rezultatas"}</h1>
+    ${res.timeUp ? `<p class="sub">Laikas baigėsi.</p>` : ""}
     <div class="card score ${res.pct >= 85 ? "good" : res.pct >= 60 ? "mid" : "low"}">
       <div class="big">${res.points} / ${res.max}</div>
       <div class="pct">${res.pct}% teisingai</div>
@@ -355,7 +359,7 @@ function renderResults(res) {
 startScreen();
 </script>
 <script src="demo-report.js"></script><!-- DEMO: remove later -->
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="auth-config.js"></script><script defer src="auth.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="auth-config.js"></script><script defer src="auth.js?v=6"></script>
 <script src="hyphen.js?v=2"></script>
 <script src="dev.js"></script>
 <script src="motion.js?v=11"></script>

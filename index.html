@@ -7,12 +7,12 @@
 <meta name="description" content="Rašybos ir skyrybos treniruoklis brandos egzaminui – sakiniai, taisyklės ir klaidų kartojimas.">
 <script>document.documentElement.classList.add("js"); setTimeout(() => { if (!window.__motion) document.documentElement.classList.remove("js"); }, 2500);</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400..900&display=swap">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23ffc800%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-family=%27Arial%27 font-weight=%27bold%27 font-size=%2738%27 fill=%27%231a1400%27 text-anchor=%27middle%27%3E%C4%84%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="theme.css?v=31">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%239fb4ff%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-family=%27Arial%27 font-weight=%27bold%27 font-size=%2738%27 fill=%27%231a1400%27 text-anchor=%27middle%27%3E%C4%84%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="theme.css?v=33">
 <style>
   body { margin:0; background:var(--bg); }
-  body::before { display:none; }
+  body::before, body::after { display:none; }
   * { box-sizing:border-box; }
   .wrap { max-width:1150px; margin:0 auto; padding:16px 28px 0; }
   h1, h2, h3 { font-family:var(--sans); font-weight:700; letter-spacing:-.035em; margin:0; }
@@ -130,6 +130,17 @@
     .page { grid-template-columns:1fr; }
     .login { order:-1; position:static; height:auto; margin:12px; padding:32px 24px; }
   }
+  /* calm redo: each feature / step icon in its topic colour, soft tinted tiles */
+  .hl { color:var(--c-rasyba); }
+  .hl::before { background:var(--c-rasyba-soft); }
+  .row-i .ic, .hcard .ic { --t:var(--c-kartu); background:color-mix(in srgb, var(--t) 16%, transparent); color:var(--t); box-shadow:none; }
+  .row-i:nth-child(3) .ic { --t:var(--c-skyryba); }
+  .hcard:nth-of-type(2) .ic { --t:var(--c-rasyba); }
+  .hcard:nth-of-type(3) .ic { --t:var(--c-skyryba); }
+  .hcard:nth-of-type(4) .ic { --t:var(--c-kultura); }
+  .hcard, .demo { box-shadow:inset 0 0 0 1px var(--line); border-radius:var(--r-lg); }
+  .pill.teal, .lbtn { box-shadow:0 8px 24px -12px var(--btn); }
+  .pill.teal:active, .lbtn:active { transform:scale(.97); box-shadow:none; }
 </style>
 <script>try { const s = JSON.parse(localStorage.getItem("settings")) || {}; for (const k in s) if (s[k]) document.documentElement.classList.add("set-" + k); } catch {}</script>
 </head>
@@ -142,20 +153,19 @@
         <span class="w" style="--i:0">Rašyba</span> <span class="w" style="--i:1">ir</span> <span class="w" style="--i:2">skyryba</span><br>
         <span class="w" style="--i:3">išmokta</span> <span class="hl"><span class="w" style="--i:5">be</span> <span class="w" style="--i:6">kalimo</span></span>
       </h1>
-      <p class="lead muted">Taisyk tikrus sakinius, gauk taisyklės paaiškinimą ir kartok tik tas vietas, kur suklydai.</p>
+      <p class="lead muted">Tikri sakiniai, taisyklė prie kiekvienos klaidos.</p>
       <div class="cta">
         <a class="pill teal" href="app.html">Pradėti mokytis</a>
       </div>
     </div>
-
   </header>
 
   <section class="sec" id="apie">
     <div class="about">
       <div data-reveal>
         <h2>Mokymasis, kuris prisimena tavo klaidas</h2>
-        <div class="row-i"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><div><b>Klaidos išsaugomos pačios</b><p>Kiekviena vieta, kur suklydai, keliauja į „Mano klaidos“. Pataisyta laikoma tik po 2 teisingų atsakymų iš eilės.</p></div></div>
-        <div class="row-i"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg></span><div><b>Taisyklė prie kiekvienos klaidos</b><p>Trumpas paaiškinimas iškart, o visa taisyklė – vienu paspaudimu. Be spėliojimo, kodėl buvo neteisingai.</p></div></div>
+        <div class="row-i"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><div><b>Klaidos išsaugomos pačios</b><p>Pataisyta – po 2 teisingų atsakymų iš eilės.</p></div></div>
+        <div class="row-i"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg></span><div><b>Taisyklė prie kiekvienos klaidos</b><p>Trumpai iškart, visa taisyklė – vienu paspaudimu.</p></div></div>
       </div>
       <div class="demo" data-reveal style="--i:1" aria-hidden="true">
         <div class="dtop"><span>Rašybos raundas</span><span>4 / 5</span></div>
@@ -169,9 +179,9 @@
     <div class="how">
       <div>
         <div data-reveal><h2>Trys žingsniai iki sakinių be klaidų</h2></div>
-        <div class="hcard" data-reveal style="--i:1"><span class="ic">01</span><div><b>Pasirink temą</b><p>Rašyba, skyryba, kalbos kultūra ar testas – pradėk ten, kur jautiesi silpniausiai.</p></div></div>
-        <div class="hcard" data-reveal style="--i:2"><span class="ic">02</span><div><b>Spręsk tikrus sakinius</b><p>Įrašyk raides, padėk ženklus ir spausk „Tikrinti“. Užuomina nurodo taisyklę, bet ne atsakymą.</p></div></div>
-        <div class="hcard" data-reveal style="--i:3"><span class="ic">03</span><div><b>Taisyk tik klaidas</b><p>Raundo pabaigoje grįžk prie raudonų langelių. Klaida dingsta, kai ją 2 kartus pataisai teisingai.</p></div></div>
+        <div class="hcard" data-reveal style="--i:1"><span class="ic">01</span><div><b>Pasirink temą</b><p>Rašyba, skyryba, kalbos kultūra ar testas.</p></div></div>
+        <div class="hcard" data-reveal style="--i:2"><span class="ic">02</span><div><b>Spręsk tikrus sakinius</b><p>Įrašyk raides, padėk ženklus, spausk „Tikrinti“.</p></div></div>
+        <div class="hcard" data-reveal style="--i:3"><span class="ic">03</span><div><b>Taisyk tik klaidas</b><p>Rato gale grįžk tik prie klaidų.</p></div></div>
       </div>
     </div>
   </section>
@@ -185,7 +195,7 @@
   <div class="lbox">
     <a class="lname" href="index.html"><span aria-hidden="true">Ą</span>Treniruoklis</a>
     <h2 id="lTitle">Prisijunk</h2>
-    <p class="lsub" id="lSub">Tavo klaidos išsisaugos ir bus matomos bet kuriame įrenginyje.</p>
+    <p class="lsub" id="lSub">Klaidos išsisaugos visuose įrenginiuose.</p>
     <form id="lForm" novalidate>
       <label class="fld" id="fName" hidden><span>Vardas</span><input type="text" name="fullname" autocomplete="given-name" maxlength="40"></label>
       <label class="fld" id="fEmail"><span>El. paštas</span><input type="email" name="email" autocomplete="email" required></label>
@@ -204,9 +214,9 @@
 </aside>
 </div>
 
-<script src="shell.js?v=20"></script>
+<script src="shell.js?v=22"></script>
 <script src="motion.js?v=11"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="auth-config.js"></script><script defer src="auth.js?v=5"></script><script defer src="login.js?v=2"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="auth-config.js"></script><script defer src="auth.js?v=6"></script><script defer src="login.js?v=2"></script>
 <script src="hyphen.js?v=2"></script>
 <script src="dev.js"></script>
 </body>

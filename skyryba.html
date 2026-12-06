@@ -19,6 +19,8 @@
   /* clickable gap between words */
   .gap { display:inline-block; min-width:14px; height:28px; padding:0 3px; margin:0 1px; vertical-align:middle; border:none; border-radius:6px; background:transparent; font:inherit; font-size:20px; font-weight:700; color:var(--accent); cursor:pointer; line-height:28px; transition:background .12s; }
   .gap:hover { background:var(--accent-soft); }
+  /* bigger invisible tap area on touch screens, the gap itself looks the same */
+  @media (pointer: coarse) { .gap { position:relative; } .gap::after { content:""; position:absolute; inset:-8px -7px; } }
   .gap:focus { outline:2px solid var(--accent); outline-offset:1px; background:var(--sky); }
   .gap.set { background:var(--accent-softer); }
   .gap.ok { color:var(--ok); background:var(--ok-soft); }
@@ -40,7 +42,7 @@
   .allok { color:var(--ok); font-weight:600; }
   .progress { position:relative; height:26px; margin:-6px 0 14px; font-size:13px; color:var(--muted); }
   .progress span { position:relative; z-index:1; }
-  .progress i { position:absolute; left:0; bottom:0; height:4px; background:var(--accent); border-radius:999px; transition:width .3s ease; z-index:1; }
+  .progress i { position:absolute; left:0; bottom:0; height:4px; background:var(--accent); border-radius:999px; z-index:1; }
   .progress::after { content:""; position:absolute; left:0; right:0; bottom:0; height:4px; background:var(--line); border-radius:999px; }
   .kept { color:var(--ok); font-weight:700; }
   .rsum { text-align:center; padding:10px 0 6px; }
@@ -67,18 +69,19 @@
   .full .body p { margin:0 0 8px; } .full .body p:last-child { margin:0; }
   .picker { position:absolute; display:flex; gap:4px; padding:5px; background:var(--pop); border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,.18); transform:translate(-50%, -100%); z-index:10; animation:pop .15s ease-out; }
   .picker::after { content:""; position:absolute; left:50%; bottom:-5px; width:10px; height:10px; background:var(--pop); transform:translateX(-50%) rotate(45deg); }
-  .picker button { width:36px; height:36px; border:none; border-radius:8px; background:#202f36; color:var(--ink); font:inherit; font-size:20px; font-weight:700; cursor:pointer; position:relative; z-index:1; }
+  .picker button { width:36px; height:36px; border:none; border-radius:8px; background:var(--sky-soft); color:var(--ink); font:inherit; font-size:20px; font-weight:700; cursor:pointer; position:relative; z-index:1; }
   .picker button:hover { background:var(--accent); }
-  .picker button.cur { background:#2b3d45; box-shadow:inset 0 0 0 2px var(--sky); }
+  .picker button.cur { background:var(--topic-soft); box-shadow:inset 0 0 0 2px var(--sky); }
   @keyframes pop { from { opacity:0; transform:translate(-50%, -85%) scale(.92); } }
   .full .body .src { font-size:12px; color:var(--muted); margin-bottom:8px; }
   @keyframes slide { from { opacity:0; transform:translateY(-8px); } }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400..900&display=swap">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23ffc800%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-family=%27Arial%27 font-weight=%27bold%27 font-size=%2738%27 fill=%27%231a1400%27 text-anchor=%27middle%27%3E%C4%84%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="theme.css?v=31">
-<script>try { const s = JSON.parse(localStorage.getItem("settings")) || {}; for (const k in s) if (s[k]) document.documentElement.classList.add("set-" + k); } catch {}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%239fb4ff%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-family=%27Arial%27 font-weight=%27bold%27 font-size=%2738%27 fill=%27%231a1400%27 text-anchor=%27middle%27%3E%C4%84%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="theme.css?v=33">
+<script>try { const s = JSON.parse(localStorage.getItem("settings")) || {}; for (const k in s) if (s[k]) document.documentElement.classList.add("set-" + k); } catch {}
+try { const f = location.pathname.split("/").pop(), h = location.hash.slice(1), t = { "rasyba.html": "rasyba", "skyryba.html": "skyryba", "test.html": "test" }[f] || (f === "pratimai.html" ? (["rusis", "kultura"].includes(h) ? h : "kartu") : ""); if (t) document.documentElement.dataset.topic = t; } catch {}</script>
 </head>
 <body>
 <main>
@@ -86,8 +89,8 @@
     <a class="back" href="app.html">← Visos temos</a>
     <a class="mode" id="modeLink" href="klaidos.html#skyryba">Mano klaidos</a>
   </div>
-  <h1 id="title">Skyrybos treniruoklis</h1>
-  <p class="sub" id="sub">Spausk tarpą tarp žodžių, kad padėtum ženklą. Užvesk pelę ant tarpo – iššoks pasirinkimai (<b>∅ , – :</b>), arba spausk tarpą, kad ženklai keistųsi.</p>
+  <h1 id="title">Skyryba</h1>
+  <p class="sub" id="sub">Spausk tarpą tarp žodžių ir pasirink ženklą (<b>∅ , – :</b>).</p>
   <div class="card">
     <div class="progress" id="progress"></div>
     <div class="sentence" id="sentence"></div>
@@ -98,17 +101,18 @@
     <div class="result" id="result"></div>
   </div>
 </main>
-<script src="shell.js?v=20"></script>
+<script src="shell.js?v=22"></script>
+<script src="game.js?v=2"></script>
 
-<script src="data.js?v=2"></script>
-<script src="skyryba-data.js?v=3"></script>
-<script src="round.js?v=8"></script>
+<script src="data.js?v=2x"></script>
+<script src="skyryba-data.js?v=3x"></script>
+<script src="round.js?v=10"></script>
 <script>
 const MISTAKE_MODE = new URLSearchParams(location.search).has("klaidos");
 if (MISTAKE_MODE) {
-  document.getElementById("title").textContent = "Skyrybos klaidų treniruotė";
-  document.getElementById("sub").textContent = "Sakiniai, kuriuose suklydai. Sudėk visus ženklus – atsakyk teisingai 2 kartus iš eilės ir klaida keliauja į pataisytas.";
-  document.getElementById("modeLink").textContent = "Klaidų sąrašas";
+  document.getElementById("title").textContent = "Mano klaidos";
+  document.getElementById("sub").textContent = "2 kartus teisingai iš eilės – klaida pataisyta.";
+  document.getElementById("modeLink").textContent = "Sąrašas";
 }
 
 const MARKS = ["", ",", "–", ":"];
@@ -230,7 +234,7 @@ function check() {
   let html = fixing
     ? `<div class="score">${wrong.length ? `Pataisyta ${pts - wrong.length} / ${pts}` : "Viskas pataisyta!"}</div>`
     : `<div class="score">${wrong.length ? `${wrong.length} ${wrong.length === 1 ? "klaida" : "klaidos"}` : "Viskas teisingai!"}</div>`;
-  if (wrong.length && !fixing) html += `<div class="hint">Klaidas galėsi pataisyti, kai baigsi visus sakinius.</div>`;
+  if (wrong.length && !fixing) html += `<div class="hint">Pataisysi rato gale.</div>`;
   document.getElementById("result").innerHTML = html + mHtml;
   roundAdd(good, pts, mHtml, redo, { i: current, keys: [], given: seen, bad: [...new Set(badKeys)] });
   updateModeLink();
@@ -278,7 +282,7 @@ roundStart(() => Math.min(ROUND_SIZE, pool().length), "skyryba.html?klaidos", pi
 roundGo(0);
 </script>
 <script src="demo-report.js"></script><!-- DEMO: remove later -->
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="auth-config.js"></script><script defer src="auth.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="auth-config.js"></script><script defer src="auth.js?v=6"></script>
 <script src="hyphen.js?v=2"></script>
 <script src="dev.js"></script>
 <script src="motion.js?v=11"></script>
