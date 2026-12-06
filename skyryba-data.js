@@ -273,16 +273,24 @@ const skJoin = (a, mark, b) => mark === "–" ? `${a} – ${b}` : `${a}${mark} $
 
 // Mistakes, same idea as rašyba: moved to the fixed list after 2 correct in a row
 const SK_KEY = "skyryba-mistakes", SK_FIXED_KEY = "skyryba-fixed";
+// with game-core.js the lists come from the new layer (see data.js gameList)
 function skLoadMistakes(key = SK_KEY) {
-  let m; try { m = JSON.parse(localStorage.getItem(key)) || {}; } catch { m = {}; }
+  let m = gameList("s", key, SK_KEY, SK_FIXED_KEY);
+  if (!m) try { m = JSON.parse(localStorage.getItem(key)) || {}; } catch { m = {}; }
   for (const id in m) {
     const [si, g] = id.split(":").map(Number);
     if (!SK_SENTENCES[si] || g >= skParse(SK_SENTENCES[si]).gaps.length) delete m[id];
   }
   return m;
 }
-const skSaveMistakes = (m, key = SK_KEY) => { localStorage.setItem(key, JSON.stringify(m)); window.onProgressSaved?.(); };
+const skSaveMistakes = (m, key = SK_KEY) => {
+  try { localStorage.setItem(key, JSON.stringify(m)); } catch {}
+  gameListSave("s", m, key, SK_KEY, SK_FIXED_KEY);
+  window.onProgressSaved?.();
+};
 function skRecord(si, g, ok, given) {
+  // "no mark here" gaps never pay XP
+  if (window.Game) return void window.Game.answer("s:" + si + ":" + g, ok, given, { xp: !skParse(SK_SENTENCES[si] || "").gaps?.[g]?.def });
   const m = skLoadMistakes(), f = skLoadMistakes(SK_FIXED_KEY), id = si + ":" + g;
   if (ok) { if (m[id] && ++m[id].streak >= 2) { f[id] = { wrong: m[id].wrong, last: m[id].last, fixed: Date.now() }; delete m[id]; } }
   else { m[id] = { wrong: (m[id]?.wrong || f[id]?.wrong || 0) + 1, streak: 0, last: given }; delete f[id]; }

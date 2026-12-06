@@ -2,11 +2,9 @@
 <html lang="lt">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pratimai</title>
-<style>
-  :root { --bg:#f6f4ef; --card:#fff; --ink:#1d1d1f; --muted:#6b6b70; --line:#e3e0d8; --ok:#1f8a4c; --bad:#c62828; --accent:#1c1915; }
-  * { box-sizing:border-box; }
+<style>  * { box-sizing:border-box; }
   body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); }
   main { max-width:760px; margin:0 auto; padding:24px 16px 60px; }
   .back { display:inline-block; color:var(--muted); text-decoration:none; font-size:14px; margin-bottom:12px; }
@@ -14,52 +12,51 @@
   .sub { color:var(--muted); margin:0 0 18px; font-size:14px; line-height:1.5; }
   .tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
   .tab { font:inherit; font-size:15px; padding:8px 16px; border-radius:999px; border:2px solid var(--line); background:var(--card); cursor:pointer; }
-  .tab.on { background:var(--btn); color:var(--btn-ink); border-color:var(--btn); }
+  .tab.on { background:var(--pink); color:var(--pink-ink); border-color:var(--pink); }
   .card { background:var(--card); border:2px solid var(--line); border-radius:16px; padding:22px; }
   .progress { position:relative; height:26px; margin:-6px 0 14px; font-size:13px; color:var(--muted); }
   .progress span { position:relative; z-index:1; }
-  .progress i { position:absolute; left:0; bottom:0; height:4px; background:var(--accent); border-radius:999px; z-index:1; }
+  .progress i { position:absolute; left:0; bottom:0; height:4px; background:var(--pink); border-radius:999px; z-index:1; }
   .progress::after { content:""; position:absolute; left:0; right:0; bottom:0; height:4px; background:var(--line); border-radius:999px; }
   .q { font-size:20px; line-height:1.7; min-height:3.4em; }
-  .slot { display:inline-block; min-width:4ch; padding:0 6px; border-bottom:2px solid var(--accent); background:var(--sky-soft); border-radius:6px 6px 0 0; text-align:center; }
-  .slot.ok { border-color:var(--ok); background:var(--ok-soft); color:var(--ok); }
-  .slot.bad { border-color:var(--bad); background:var(--bad-soft); color:var(--bad); }
+  .slot { display:inline-block; min-width:4ch; padding:0 6px; border-bottom:2px solid var(--pink); background:var(--card); border-radius:6px 6px 0 0; text-align:center; }
+  .slot.ok { border-color:var(--ok); background:var(--card); color:var(--ok); }
+  .slot.bad { border-color:var(--bad); background:var(--card); color:var(--bad); }
   .opts { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
   .opt { font:inherit; font-size:17px; min-width:64px; padding:12px 18px; border-radius:12px; border:2px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; transition:background .15s, border-color .15s, transform .1s; }
-  .opt:hover:not(:disabled) { border-color:var(--accent); }
+  .opt:hover:not(:disabled) { border-color:var(--pink); }
   .opt:active:not(:disabled) { transform:scale(.97); }
   .opt:disabled { cursor:default; }
-  .opt.ok { background:var(--ok-soft); border-color:var(--ok); color:var(--ok); font-weight:600; }
-  .opt.bad { background:var(--bad-soft); border-color:var(--bad); color:var(--bad); text-decoration:line-through; }
+  .opt.ok { background:var(--card); border-color:var(--ok); color:var(--ok); font-weight:600; }
+  .opt.bad { background:var(--card); border-color:var(--bad); color:var(--bad); text-decoration:line-through; }
   .opt kbd { font:inherit; font-size:12px; color:var(--muted); margin-right:6px; }
   .legend { margin-top:10px; font-size:13px; color:var(--muted); }
-  .rule { margin-top:16px; padding:12px 16px; background:var(--ok-soft); border-radius:var(--r-sm); font-size:15px; line-height:1.5; }
-  .rule.bad { background:var(--bad-soft); }
+  .rule { margin-top:16px; padding:12px 16px; background:var(--card); border-radius:var(--r-sm); font-size:15px; line-height:1.5; }
+  .rule.bad { background:var(--card); }
   .actions { display:flex; gap:10px; margin-top:18px; }
   .actions button, .ractions button { font:inherit; font-size:16px; padding:12px 20px; border-radius:12px; border:none; cursor:pointer; }
-  .primary { background:var(--btn); color:var(--btn-ink); }
+  .primary { background:var(--pink); color:var(--pink-ink); }
   .secondary { background:var(--line); color:var(--ink); }
   .rsum { text-align:center; padding:10px 0 6px; }
   .rsum .big { font-size:48px; font-weight:800; line-height:1; }
   .rsum .pct { font-size:18px; color:var(--muted); margin-top:6px; }
-  .rsum.good .big { color:var(--ok); } .rsum.mid .big { color:var(--orange); } .rsum.low .big { color:var(--bad); }
+  .rsum.good .big { color:var(--ok); } .rsum.mid .big { color:var(--ink); } .rsum.low .big { color:var(--bad); }
   .ractions { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:16px; }
-  .mistake { border-left:4px solid var(--bad); background:var(--bad-soft); padding:10px 14px; border-radius:0 10px 10px 0; margin-top:10px; }
+  .mistake { border-left:4px solid var(--bad); background:var(--card); padding:10px 14px; border-radius:0 10px 10px 0; margin-top:10px; }
   .mistake .w { font-size:16px; line-height:1.5; }
   .mistake .w s { color:var(--bad); } .mistake .w b { color:var(--ok); }
   .mistake .r { color:var(--muted); font-size:14px; margin-top:4px; }
   .empty { color:var(--muted); line-height:1.6; }
   /* theme.css styles .mistake for the expandable rows elsewhere – keep the simple red row here */
-  .card .mistake { background:var(--bad-soft); padding:12px 16px; margin:10px 0 0; width:auto; border-radius:var(--r-sm); box-shadow:none; }
+  .card .mistake { background:var(--card); padding:12px 16px; margin:10px 0 0; width:auto; border-radius:var(--r-sm); box-shadow:none; }
   /* no soft hyphens inside answers – "nebe-jauku" would look like a written hyphen */
   .opt, .slot { white-space:nowrap; }
 </style>
+<link rel="stylesheet" href="theme.css?v=36">
+<script src="head.js?v=1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%239fb4ff%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-family=%27Arial%27 font-weight=%27bold%27 font-size=%2738%27 fill=%27%231a1400%27 text-anchor=%27middle%27%3E%C4%84%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="theme.css?v=33">
-<script>try { const s = JSON.parse(localStorage.getItem("settings")) || {}; for (const k in s) if (s[k]) document.documentElement.classList.add("set-" + k); } catch {}
-try { const f = location.pathname.split("/").pop(), h = location.hash.slice(1), t = { "rasyba.html": "rasyba", "skyryba.html": "skyryba", "test.html": "test" }[f] || (f === "pratimai.html" ? (["rusis", "kultura"].includes(h) ? h : "kartu") : ""); if (t) document.documentElement.dataset.topic = t; } catch {}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;700&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23eba3b8%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-family=%27Arial%27 font-weight=%27bold%27 font-size=%2738%27 fill=%27%231a1014%27 text-anchor=%27middle%27%3E%C4%84%3C/text%3E%3C/svg%3E">
 </head>
 <body>
 <main>
@@ -69,7 +66,7 @@ try { const f = location.pathname.split("/").pop(), h = location.hash.slice(1), 
   <div class="tabs" id="tabs"></div>
   <div class="card" id="card"></div>
 </main>
-<script src="shell.js?v=22"></script>
+<script src="shell.js?v=24"></script>
 <script src="game.js?v=2"></script>
 
 <script src="data.js?v=2x"></script>
@@ -188,7 +185,7 @@ newRound();
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="auth-config.js"></script><script defer src="auth.js?v=6"></script>
 <script src="hyphen.js?v=2"></script>
-<script src="dev.js"></script>
+<script src="dev.js?v=2"></script>
 <script src="motion.js?v=11"></script>
 </body>
 </html>

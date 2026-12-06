@@ -2,13 +2,12 @@
 <html lang="lt">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Apžvalga – Lietuvių kalbos treniruoklis</title>
 <script>document.documentElement.classList.add("js"); setTimeout(() => { if (!window.__motion) document.documentElement.classList.remove("js"); }, 2500);</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%239fb4ff%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-family=%27Arial%27 font-weight=%27bold%27 font-size=%2738%27 fill=%27%231a1400%27 text-anchor=%27middle%27%3E%C4%84%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="theme.css?v=33">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;700&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23eba3b8%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-family=%27Arial%27 font-weight=%27bold%27 font-size=%2738%27 fill=%27%231a1014%27 text-anchor=%27middle%27%3E%C4%84%3C/text%3E%3C/svg%3E">
 <style>
   body { margin:0; }
   * { box-sizing:border-box; }
@@ -25,56 +24,56 @@
   .lbl span { color:var(--muted); font-size:14px; }
 
   /* streak + level strip, then the topic tiles: you pick what to learn, each tile shows how much of it you've solved */
-  .stat { display:flex; align-items:center; gap:16px; margin:0 0 22px; padding:14px 18px; border-radius:var(--r-lg); background:var(--card); box-shadow:inset 0 0 0 1px var(--line); }
-  .stat .fl { display:flex; align-items:center; gap:6px; font-weight:800; font-size:20px; color:var(--g-flame); font-variant-numeric:tabular-nums; }
+  .stat { display:flex; align-items:center; gap:16px; margin:0 0 22px; padding:14px 18px; border-radius:var(--r-lg); background:var(--card);  }
+  .stat .fl { display:flex; align-items:center; gap:6px; font-weight:800; font-size:20px; color:var(--pink); font-variant-numeric:tabular-nums; }
   .stat .fl svg { width:22px; height:22px; }
   .stat .fl.off { color:var(--muted); }
   .stat .lv { flex:1; min-width:0; display:flex; flex-direction:column; gap:7px; }
   .stat .lv > span { display:flex; justify-content:space-between; gap:8px; font-size:13px; font-weight:700; color:var(--muted); font-variant-numeric:tabular-nums; }
   .stat .lv > span b { color:var(--ink); }
   .stat .lv i { display:block; height:8px; border-radius:999px; background:var(--line); overflow:hidden; }
-  .stat .lv i::after { content:""; display:block; height:100%; border-radius:inherit; background:var(--c-kultura); transform-origin:left; transform:scaleX(var(--w, 0)); transition:transform 700ms var(--ease-out) 200ms; }
+  .stat .lv i::after { content:""; display:block; height:100%; border-radius:inherit; background:var(--pink); transform-origin:left; transform:scaleX(var(--w, 0)); transition:transform 700ms var(--ease-out) 200ms; }
   .tiles { list-style:none; margin:0 0 36px; padding:0; display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; }
   .tile { position:relative; isolation:isolate; display:flex; flex-direction:column; gap:8px; height:100%; min-height:150px; padding:18px; border-radius:var(--r-lg); background:var(--card); color:var(--ink); text-decoration:none;
-    box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--t) 30%, var(--line)); transition:transform 160ms var(--ease-out), box-shadow 220ms ease; }
-  .tile::before { content:""; position:absolute; inset:0; z-index:-1; border-radius:inherit; background:radial-gradient(110% 80% at 100% 0%, color-mix(in srgb, var(--t) 14%, transparent), transparent 65%); }
-  .tile .ic { width:44px; height:44px; display:grid; place-items:center; border-radius:14px; background:color-mix(in srgb, var(--t) 16%, transparent); color:var(--t); }
+     transition:transform 160ms var(--ease-out), box-shadow 220ms ease; }
+  .tile::before { content:""; position:absolute; inset:0; z-index:-1; border-radius:inherit;  }
+  .tile .ic { width:44px; height:44px; display:grid; place-items:center; border-radius:14px;  color:var(--pink); }
   .tile .ic svg { width:24px; height:24px; }
   .tile b { margin-top:auto; font-size:17px; font-weight:800; letter-spacing:-.01em; line-height:1.2; }
   .tile small { color:var(--muted); font-size:13px; font-weight:600; font-variant-numeric:tabular-nums; }
   .tile .pb { display:block; height:6px; border-radius:999px; background:var(--line); overflow:hidden; }
-  .tile .pb::after { content:""; display:block; height:100%; border-radius:inherit; background:var(--t); transform-origin:left; transform:scaleX(var(--p, 0)); transition:transform 800ms var(--ease-out) 250ms; }
+  .tile .pb::after { content:""; display:block; height:100%; border-radius:inherit; background:var(--pink); transform-origin:left; transform:scaleX(var(--p, 0)); transition:transform 800ms var(--ease-out) 250ms; }
   .js .tiles:not(.in) .pb::after, .js .stat:not(.in) .lv i::after { transform:scaleX(0); }
-  @media (hover:hover) and (pointer:fine) { .tile:hover { transform:translateY(-3px); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--t) 65%, transparent), 0 16px 36px -20px var(--t); } }
+  @media (hover:hover) and (pointer:fine) { .tile:hover { transform:translateY(-3px);  } }
   .tile:active { transform:scale(.97); }
-  .tile:focus-visible { outline:3px solid var(--t); outline-offset:3px; }
+  .tile:focus-visible { outline:3px solid var(--pink); outline-offset:3px; }
 
   /* progress dashboard */
   .dash { display:grid; grid-template-columns:1fr 1.6fr; gap:14px; }
-  .sc { display:flex; flex-direction:column; padding:18px; border-radius:20px; background:var(--card); box-shadow:inset 0 0 0 2px var(--line); }
+  .sc { display:flex; flex-direction:column; padding:18px; border-radius:20px; background:var(--card);  }
   .sc .h { display:flex; align-items:center; gap:10px; font-size:14px; color:var(--muted); }
   .sc .v { display:flex; align-items:center; gap:10px; margin:14px 0 16px; }
   .sc .v b { font-size:36px; font-weight:400; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
-  .chipx { padding:3px 9px; border-radius:999px; font-size:11.5px; font-weight:500; background:var(--ok-soft); color:var(--ok); white-space:nowrap; }
+  .chipx { padding:3px 9px; border-radius:999px; font-size:11.5px; font-weight:500; background:var(--card); color:var(--ok); white-space:nowrap; }
   .chipx:empty { display:none; }
-  .chipx.bad { background:var(--bad-soft); color:var(--bad); } .chipx.n { background:var(--accent-soft); color:var(--indigo); }
+  .chipx.bad { background:var(--card); color:var(--bad); } .chipx.n { background:var(--card); color:var(--pink); }
   .sc a { margin-top:auto; display:flex; justify-content:space-between; gap:8px; padding-top:12px; border-top:2px solid var(--line); color:var(--muted); font-size:13px; text-decoration:none; }
   .sc a b { color:var(--ink); font-weight:600; }
   @media (hover:hover) and (pointer:fine) { .sc a:hover { color:var(--ink); } }
-  .top { grid-row:1 / span 2; grid-column:2; display:flex; flex-direction:column; padding:18px; border-radius:20px; background:var(--card); box-shadow:inset 0 0 0 2px var(--line); }
+  .top { grid-row:1 / span 2; grid-column:2; display:flex; flex-direction:column; padding:18px; border-radius:20px; background:var(--card);  }
   .top h3 { font-size:17px; font-weight:500; letter-spacing:-.02em; }
   .top > p { margin:4px 0 12px; font-size:13px; color:var(--muted); }
   .top ol { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px; }
   .top li a { display:grid; grid-template-columns:28px 1fr auto; align-items:center; gap:4px 12px; padding:10px 10px; border-radius:14px; color:var(--ink); text-decoration:none; transition:background 150ms ease; }
-  @media (hover:hover) and (pointer:fine) { .top li a:hover { background:var(--accent-softer); } }
-  .top .rk { grid-row:span 2; width:28px; height:28px; display:grid; place-items:center; border-radius:9px; box-shadow:inset 0 0 0 2px var(--line); font-size:13px; font-weight:600; color:var(--muted); font-variant-numeric:tabular-nums; }
-  .top li:first-child .rk { background:var(--bad-soft); color:var(--bad); box-shadow:none; }
+  @media (hover:hover) and (pointer:fine) { .top li a:hover { background:var(--card); } }
+  .top .rk { grid-row:span 2; width:28px; height:28px; display:grid; place-items:center; border-radius:9px;  font-size:13px; font-weight:600; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .top li:first-child .rk { background:var(--card); color:var(--bad); box-shadow:none; }
   .top .nm { font-size:15px; font-weight:500; min-width:0; }
-  .top .nm small { margin-left:8px; padding:2px 8px; border-radius:999px; background:var(--accent-soft); color:var(--indigo); font-size:11px; font-weight:500; }
-  .top .nm small.t-r { background:var(--c-rasyba-soft); color:var(--c-rasyba); } .top .nm small.t-s { background:var(--c-skyryba-soft); color:var(--c-skyryba); }
+  .top .nm small { margin-left:8px; padding:2px 8px; border-radius:999px; background:var(--card); color:var(--pink); font-size:11px; font-weight:500; }
+  .top .nm small.t-r { background:var(--card); color:var(--pink); } .top .nm small.t-s { background:var(--card); color:var(--pink); }
   .top .ct { font-size:14px; font-weight:600; color:var(--bad); font-variant-numeric:tabular-nums; }
-  .top .bar { grid-column:2 / -1; height:6px; border-radius:999px; background:var(--accent-soft); overflow:hidden; }
-  .top .bar i { display:block; height:100%; width:var(--w); border-radius:999px; background:linear-gradient(90deg, #e58a92, var(--bad)); transform-origin:left; }
+  .top .bar { grid-column:2 / -1; height:6px; border-radius:999px; background:var(--card); overflow:hidden; }
+  .top .bar i { display:block; height:100%; width:var(--w); border-radius:999px;  transform-origin:left; }
   /* bars grow in one after another when the block shows up */
   .js .top .bar i { transform:scaleX(0); }
   .js .in .top .bar i { transform:none; transition:transform 900ms var(--ease-out); transition-delay:calc(250ms + var(--i) * 90ms); }
@@ -94,9 +93,10 @@
     .sc .v b { font-size:28px; }
   }
   @media (prefers-reduced-motion: reduce) { .tile, .tile .pb::after, .stat .lv i::after { transition:none; } .js .tiles:not(.in) .pb::after { transform:scaleX(var(--p, 0)); } .js .stat:not(.in) .lv i::after { transform:scaleX(var(--w, 0)); } }
+  @media (max-width:640px) { .sc a, .top .all { min-height:44px; align-items:center; } }
 </style>
-<script>try { const s = JSON.parse(localStorage.getItem("settings")) || {}; for (const k in s) if (s[k]) document.documentElement.classList.add("set-" + k); } catch {}
-try { const f = location.pathname.split("/").pop(), h = location.hash.slice(1), t = { "rasyba.html": "rasyba", "skyryba.html": "skyryba", "test.html": "test" }[f] || (f === "pratimai.html" ? (["rusis", "kultura"].includes(h) ? h : "kartu") : ""); if (t) document.documentElement.dataset.topic = t; } catch {}</script>
+<link rel="stylesheet" href="theme.css?v=36">
+<script src="head.js?v=1"></script>
 </head>
 <body>
 <main>
@@ -111,12 +111,12 @@ try { const f = location.pathname.split("/").pop(), h = location.hash.slice(1), 
     <span class="lv"><span><b id="fLevel">1 lygis</b><span id="fXp">0 XP</span></span><i id="fBar"></i></span>
   </div>
   <ol class="tiles" data-reveal>
-    <li><a class="tile" href="rasyba.html" style="--t:var(--c-rasyba)"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3.5a2.1 2.1 0 0 1 3 3L8 18.5l-4.5 1 1-4.5z"/><path d="M14.5 6l3 3"/></svg></span><b>Rašyba</b><small id="n-rasyba">&nbsp;</small><span class="pb" id="p-rasyba"></span></a></li>
-    <li><a class="tile" href="skyryba.html" style="--t:var(--c-skyryba)"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="9" r="2.8" fill="currentColor" stroke="none"/><path d="M10.7 9.5c0 4.4-2 7.4-5.2 9"/><circle cx="17.5" cy="7.5" r="1.8" fill="currentColor" stroke="none"/><circle cx="17.5" cy="15.5" r="1.8" fill="currentColor" stroke="none"/></svg></span><b>Skyryba</b><small id="n-skyryba">&nbsp;</small><span class="pb" id="p-skyryba"></span></a></li>
-    <li><a class="tile" href="pratimai.html#kartu" style="--t:var(--c-kartu)"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.2-2.9L3 3M15 9l6-6"/></svg></span><b>Kartu ar atskirai</b><small id="n-kartu">&nbsp;</small><span class="pb" id="p-kartu"></span></a></li>
-    <li><a class="tile" href="pratimai.html#rusis" style="--t:var(--c-rusis)"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="18.5" r="2.5"/><circle cx="6" cy="5.5" r="2.5"/><circle cx="18" cy="5.5" r="2.5"/><path d="M6 8v2a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8M12 12v4"/></svg></span><b>Sakinio rūšis</b><small id="n-rusis">&nbsp;</small><span class="pb" id="p-rusis"></span></a></li>
-    <li><a class="tile" href="pratimai.html#kultura" style="--t:var(--c-kultura)"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15.5l5.5-11 5.5 11M7.2 11.5h6.6"/><path d="M15 19l2 2 4-4"/></svg></span><b>Kalbos kultūra</b><small id="n-kultura">&nbsp;</small><span class="pb" id="p-kultura"></span></a></li>
-    <li><a class="tile" href="test.html" style="--t:var(--c-test)"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="7.5"/><path d="M10 2.5h4M12 14l3-3M19 6l1.5-1.5"/></svg></span><b>Testas</b><small id="n-test">15 min.</small></a></li>
+    <li><a class="tile" href="rasyba.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3.5a2.1 2.1 0 0 1 3 3L8 18.5l-4.5 1 1-4.5z"/><path d="M14.5 6l3 3"/></svg></span><b>Rašyba</b><small id="n-rasyba">&nbsp;</small><span class="pb" id="p-rasyba"></span></a></li>
+    <li><a class="tile" href="skyryba.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="9" r="2.8" fill="currentColor" stroke="none"/><path d="M10.7 9.5c0 4.4-2 7.4-5.2 9"/><circle cx="17.5" cy="7.5" r="1.8" fill="currentColor" stroke="none"/><circle cx="17.5" cy="15.5" r="1.8" fill="currentColor" stroke="none"/></svg></span><b>Skyryba</b><small id="n-skyryba">&nbsp;</small><span class="pb" id="p-skyryba"></span></a></li>
+    <li><a class="tile" href="pratimai.html#kartu"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.2-2.9L3 3M15 9l6-6"/></svg></span><b>Kartu ar atskirai</b><small id="n-kartu">&nbsp;</small><span class="pb" id="p-kartu"></span></a></li>
+    <li><a class="tile" href="pratimai.html#rusis"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="18.5" r="2.5"/><circle cx="6" cy="5.5" r="2.5"/><circle cx="18" cy="5.5" r="2.5"/><path d="M6 8v2a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8M12 12v4"/></svg></span><b>Sakinio rūšis</b><small id="n-rusis">&nbsp;</small><span class="pb" id="p-rusis"></span></a></li>
+    <li><a class="tile" href="pratimai.html#kultura"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15.5l5.5-11 5.5 11M7.2 11.5h6.6"/><path d="M15 19l2 2 4-4"/></svg></span><b>Kalbos kultūra</b><small id="n-kultura">&nbsp;</small><span class="pb" id="p-kultura"></span></a></li>
+    <li><a class="tile" href="test.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="7.5"/><path d="M10 2.5h4M12 14l3-3M19 6l1.5-1.5"/></svg></span><b>Testas</b><small id="n-test">15 min.</small></a></li>
   </ol>
 
   <div class="lbl" data-reveal><h2>Pažanga</h2></div>
@@ -130,7 +130,7 @@ try { const f = location.pathname.split("/").pop(), h = location.hash.slice(1), 
     </div>
   </div>
 </main>
-<script src="shell.js?v=22"></script>
+<script src="shell.js?v=24"></script>
 <script src="game.js?v=2"></script>
 
 <script src="data.js?v=2x"></script>
@@ -197,6 +197,6 @@ try {
 <script src="motion.js?v=11"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="auth-config.js"></script><script defer src="auth.js?v=6"></script>
 <script src="hyphen.js?v=2"></script>
-<script src="dev.js"></script>
+<script src="dev.js?v=2"></script>
 </body>
 </html>

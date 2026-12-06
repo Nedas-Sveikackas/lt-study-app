@@ -1,33 +1,27 @@
-// Game layer: XP, levels and a day streak, all from real answers (nothing made up – a new user starts at 0).
-// The record functions (data.js recordAnswer, skyryba-data.js skRecord, pratimai-data.js prRecord) call gameAward;
-// test.html calls it directly for right answers in a redo. Shows a flame streak + level pill in the top bar.
+// Game layer (DOM side): streak + level pill in the top bar, +XP float, level-up toast.
+// All the rules live in game-core.js (GameCore, must load before this file); this file only reads/writes
+// localStorage through it and draws. Pages call:
+//   Game.answer(id, ok, given, opts)  one answered blank/gap/choice, id with topic prefix ("r:3:1", "s:0:2", "p:kartu:4")
+//   Game.finishSet()                  a set/round/test was finished: today counts for the streak
+//   Game.addTest({score, max, secs})  a finished test, -> { best, last }
+//   Game.dailySet(), Game.saveRun/loadRun/clearRun, Game.nearestExam(), Game.setExam(key, date), Game.mistakeCount()
+// The old record functions (data.js recordAnswer, skyryba-data.js skRecord, pratimai-data.js prRecord) call Game.answer.
 (() => {
-  const KEY = "game", XP = 10, XP_AGAIN = 2, PER_LEVEL = 250;
-  const load = () => { let g; try { g = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { g = {}; } return { xp: g.xp || 0, days: g.days || [], done: g.done || {} }; };
-  const save = g => { try { localStorage.setItem(KEY, JSON.stringify(g)); } catch {} window.onProgressSaved?.(); };
-  // local date, not UTC, so practising at 01:00 counts for the right day
-  const day = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const GC = window.GameCore;
+  if (!GC) return; // game-core.js missing: no game layer, the pages still work
+  const store = GC.createStore(localStorage, () => window.onProgressSaved?.());
+  const ss = (() => { try { return sessionStorage; } catch { return null; } })();
   const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("set-calm");
-
-  // Days in a row up to today; if today isn't practised yet, up to yesterday (the streak isn't lost until the day ends)
-  function streak(g = load()) {
-    const set = new Set(g.days), d = new Date();
-    if (!set.has(day(d))) d.setDate(d.getDate() - 1);
-    let n = 0;
-    while (set.has(day(d))) { n++; d.setDate(d.getDate() - 1); }
-    return n;
-  }
-  const level = xp => ({ n: Math.floor(xp / PER_LEVEL) + 1, into: xp % PER_LEVEL, per: PER_LEVEL });
 
   // ---- top bar: streak + level pill (built once, then only its numbers change, so the bar can animate) ----
   const flame = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.6 3-1 4.6-2.5 6.3C8 10.5 6.5 12.3 6.5 15a5.5 5.5 0 0 0 11 0c0-2.2-.9-3.9-2-5.2-.3 1.3-1 2.2-2 2.6.6-3.6-.2-7.4-1.5-9.9z" fill="currentColor"/><path d="M12 21a2.8 2.8 0 0 1-2.8-2.8c0-1.6 1.3-2.6 2.1-3.9.4 1 1.1 1.4 1.7 1.6.4-.7.5-1.4.5-2 1 .9 1.3 2.3 1.3 3.2A2.8 2.8 0 0 1 12 21z" fill="var(--g-flame-core)"/></svg>';
   let pill, el = {};
   function render() {
     if (!pill) return;
-    const g = load(), s = streak(g), L = level(g.xp);
-    el.streak.classList.toggle("off", !s);
-    el.streak.title = s ? `${s} d. iš eilės` : "Išspręsk bent vieną užduotį šiandien";
-    el.s.textContent = s; el.sTxt.textContent = ` d. iš eilės`;
+    const g = store.read().game, s = GC.streakInfo(g, GC.day()), L = GC.level(g.xp);
+    el.streak.classList.toggle("off", !s.streak);
+    el.streak.title = s.streak ? `${s.streak} d. iš eilės` : "Išspręsk vieną rinkinį šiandien";
+    el.s.textContent = s.streak; el.sTxt.textContent = ` d. iš eilės`;
     el.lvl.title = `${g.xp} XP, iki kito lygio ${L.per - L.into} XP`;
     el.l.textContent = L.n; el.xp.textContent = `${g.xp} XP`;
     el.bar.style.setProperty("--w", L.into / L.per);
@@ -78,25 +72,71 @@
     setTimeout(() => t.remove(), 2600);
   }
 
-  // Called once per answered blank / gap / choice. topic: rasyba | skyryba | kartu | rusis | kultura
-  // Full XP the first time something is solved, a little for repeats (so grinding the same items doesn't pay much)
-  window.gameAward = (topic, id, ok) => {
-    const g = load(), before = level(g.xp).n, today = day();
-    if (!g.days.includes(today)) { g.days.push(today); if (g.days.length > 400) g.days = g.days.slice(-400); }
-    let got = 0;
-    if (ok) {
-      const d = (g.done[topic] ||= {});
-      got = d[id] ? XP_AGAIN : XP;
-      d[id] = 1;
-      g.xp += got;
-    }
-    save(g);
-    if (got) floatXp(got); else render();
-    const after = level(g.xp).n;
+  function answer(id, ok, given, opts = {}) {
+    const st = store.read(), before = GC.level(st.game.xp).n;
+    const r = GC.applyAnswer(st, id, ok, { given, today: GC.day(), now: Date.now(), xp: opts.xp });
+    store.save(r.state, ["game", "mistakes2", "reviews"]);
+    if (r.xp) floatXp(r.xp); else render();
+    const after = GC.level(r.state.game.xp).n;
     if (after > before) setTimeout(() => toast(`Lygis ${after}!`), 400);
+    return { xp: r.xp, graduated: r.graduated, isNew: r.isNew, wasDue: r.wasDue };
+  }
+
+  // every live item id per topic, from whatever data files this page loaded
+  function pools() {
+    const p = {};
+    try { if (typeof SENTENCES !== "undefined") p.rasyba = SENTENCES.flatMap((s, si) => parse(s).flatMap((x, k) => x.t === undefined ? [`r:${si}:${k}`] : [])); } catch {}
+    try { if (typeof SK_SENTENCES !== "undefined") p.skyryba = SK_SENTENCES.flatMap((s, si) => skParse(s).gaps.flatMap((x, g) => x.def ? [] : [`s:${si}:${g}`])); } catch {}
+    try { if (typeof PR_MODES !== "undefined") p.pratimai = Object.keys(PR_MODES).flatMap(m => PR_MODES[m].items.map((_, i) => `p:${m}:${i}`)); } catch {}
+    return p;
+  }
+
+  window.Game = {
+    core: GC, store,
+    read: () => store.read(),
+    answer,
+    finishSet() {
+      const st = store.read(), g = GC.finishSet(st.game, GC.day());
+      if (g.days.length !== st.game.days.length) { store.save({ game: g }, ["game"]); render(); }
+      return GC.streakInfo(g, GC.day());
+    },
+    addTest(res) {
+      const st = store.read(), tests = GC.addTestResult(st.tests, { date: GC.dayTime(), ...res });
+      store.save({ tests }, ["tests"]);
+      return { best: GC.best(tests), last: GC.last(tests, 10) };
+    },
+    tests: () => { const t = store.read().tests; return { best: GC.best(t), last: GC.last(t, 10), all: t }; },
+    exams: () => store.read().exams,
+    setExam(key, date) {
+      if (date !== "" && !GC.isDay(date)) return false;
+      const ex = { ...store.read().exams, [key]: date };
+      return store.save({ exams: ex }, ["exams"]);
+    },
+    nearestExam: () => GC.nearestExam(store.read().exams, GC.day()),
+    pools,
+    dailySet: (p = pools(), n = 10) => GC.dailySet(p, store.read(), GC.day(), n),
+    saveRun: run => ss ? GC.saveRun(ss, { day: GC.day(), ...run }) : false,
+    loadRun: () => ss ? GC.loadRun(ss, GC.day()) : null,
+    clearRun: () => ss && GC.clearRun(ss),
+    // open rašyba + skyryba mistakes, dead ids pruned the same way klaidos does (shell.js badge)
+    mistakeCount() {
+      try {
+        // a topic whose data file isn't on this page is counted unpruned
+        const m = store.read().mistakes2;
+        const r = typeof loadMistakes === "function" ? Object.keys(loadMistakes()).length : GC.openCount(m, "r");
+        const s = typeof skLoadMistakes === "function" ? Object.keys(skLoadMistakes()).length : GC.openCount(m, "s");
+        return r + s;
+      } catch { return 0; }
+    },
+    render
   };
 
-  window.gameState = () => { const g = load(); return { ...g, streak: streak(g), level: level(g.xp), today: g.days.includes(day()) }; };
-  addEventListener("storage", e => { if (e.key === KEY) render(); });
+  // old entry point, still called by test.html for right answers in a redo: an easy repeat, no XP
+  window.gameAward = () => render();
+  window.gameState = () => {
+    const st = store.read(), g = st.game, s = GC.streakInfo(g, GC.day());
+    return { ...g, streak: s.streak, best: s.best, freezes: s.freezes, level: GC.level(g.xp), today: s.today };
+  };
+  addEventListener("storage", e => { if (e.key === "game") render(); });
   mount();
 })();

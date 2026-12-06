@@ -2,11 +2,9 @@
 <html lang="lt">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mano klaidos</title>
-<style>
-  :root { --bg:#f6f4ef; --card:#fff; --ink:#1d1d1f; --muted:#6b6b70; --line:#e3e0d8; --ok:#1f8a4c; --bad:#c62828; --accent:#1c1915; }
-  * { box-sizing:border-box; }
+<style>  * { box-sizing:border-box; }
   body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); }
   main { max-width:760px; margin:0 auto; padding:24px 16px 60px; }
   .back { display:inline-block; color:var(--muted); text-decoration:none; font-size:14px; margin-bottom:12px; }
@@ -14,7 +12,7 @@
   h2 { font-size:17px; margin:28px 0 12px; }
   .sub { color:var(--muted); margin:0 0 20px; font-size:14px; }
   .btn { display:inline-block; font:inherit; font-size:16px; padding:12px 20px; border-radius:12px; border:none; cursor:pointer; text-decoration:none; }
-  .primary { background:var(--btn); color:var(--btn-ink); }
+  .primary { background:var(--pink); color:var(--pink-ink); }
   .ghost { background:none; color:var(--muted); font-size:14px; padding:8px 0; }
   .card { background:var(--card); border:2px solid var(--line); border-radius:16px; padding:18px; }
   .cat { margin-bottom:14px; }
@@ -34,10 +32,10 @@
   .word.fixed .w s { color:var(--muted); }
   .tabs { display:flex; gap:8px; margin-bottom:18px; }
   .tab { font:inherit; font-size:15px; padding:8px 16px; border-radius:999px; border:2px solid var(--line); background:var(--card); cursor:pointer; }
-  .tab.on { background:var(--btn); color:var(--btn-ink); border-color:var(--btn); }
+  .tab.on { background:var(--pink); color:var(--pink-ink); border-color:var(--pink); }
   .empty { color:var(--muted); line-height:1.6; }
   .full { margin-top:8px; font-size:14px; }
-  .full summary { cursor:pointer; color:var(--accent); font-weight:600; list-style:none; user-select:none; }
+  .full summary { cursor:pointer; color:var(--pink); font-weight:600; list-style:none; user-select:none; }
   .full summary::-webkit-details-marker { display:none; }
   .full summary::after { content:" ▾"; display:inline-block; transition:transform .2s; }
   .full[open] summary::after { transform:rotate(180deg); }
@@ -62,13 +60,13 @@
   /* weak spots: all in one list, rows spread evenly to fill the card */
   .cols .card { display:grid; grid-auto-rows:1fr; }
   .cols .card .bar { height:10px; }
-  .cat-line .bar { margin:0; background:var(--accent-soft); }
-  .cat-line .bar i { background:linear-gradient(90deg, #e58a92, var(--bad)); }
+  .cat-line .bar { margin:0; background:var(--card); }
+  .cat-line .bar i {  }
   .cat-line span { text-align:right; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
   .pager { display:flex; align-items:center; justify-content:center; gap:14px; margin-top:12px; }
   .pager span { min-width:52px; text-align:center; font-size:14px; color:var(--muted); font-variant-numeric:tabular-nums; }
-  .pager button { width:40px; height:40px; display:grid; place-items:center; padding:0; border:none; border-radius:50%; background:var(--accent-soft); color:var(--indigo); font:inherit; font-size:20px; line-height:1; cursor:pointer; transition:background .15s, transform .1s; }
-  .pager button:hover:not(:disabled) { background:var(--accent-soft); }
+  .pager button { width:40px; height:40px; display:grid; place-items:center; padding:0; border:none; border-radius:50%; background:var(--card); color:var(--pink); font:inherit; font-size:20px; line-height:1; cursor:pointer; transition:background .15s, transform .1s; }
+  .pager button:hover:not(:disabled) { background:var(--card); }
   .pager button:active:not(:disabled) { transform:scale(.92); }
   .pager button:disabled { opacity:.35; cursor:default; }
   /* compact so the whole mistakes area fits on one screen */
@@ -88,12 +86,11 @@
   .cols .card { padding:16px 24px; }
   @media (max-width:1110px) { .cols { grid-template-columns:1fr; gap:0; } .cat-line { grid-template-columns:minmax(0,1fr) 56px 80px; gap:10px; font-size:14px; } .cols .card { grid-auto-rows:auto; } .cols .word .w { padding-right:0; } .cols .word .full summary { position:static; margin-top:4px; } }
 </style>
+<link rel="stylesheet" href="theme.css?v=36">
+<script src="head.js?v=1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%239fb4ff%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-family=%27Arial%27 font-weight=%27bold%27 font-size=%2738%27 fill=%27%231a1400%27 text-anchor=%27middle%27%3E%C4%84%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="theme.css?v=33">
-<script>try { const s = JSON.parse(localStorage.getItem("settings")) || {}; for (const k in s) if (s[k]) document.documentElement.classList.add("set-" + k); } catch {}
-try { const f = location.pathname.split("/").pop(), h = location.hash.slice(1), t = { "rasyba.html": "rasyba", "skyryba.html": "skyryba", "test.html": "test" }[f] || (f === "pratimai.html" ? (["rusis", "kultura"].includes(h) ? h : "kartu") : ""); if (t) document.documentElement.dataset.topic = t; } catch {}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;700&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23eba3b8%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-family=%27Arial%27 font-weight=%27bold%27 font-size=%2738%27 fill=%27%231a1014%27 text-anchor=%27middle%27%3E%C4%84%3C/text%3E%3C/svg%3E">
 </head>
 <body>
 <main>
@@ -102,7 +99,7 @@ try { const f = location.pathname.split("/").pop(), h = location.hash.slice(1), 
   <p class="sub">2 kartus teisingai iš eilės – klaida pataisyta.</p>
   <div id="content"></div>
 </main>
-<script src="shell.js?v=22"></script>
+<script src="shell.js?v=24"></script>
 <script src="game.js?v=2"></script>
 
 <script src="data.js?v=2x"></script>
@@ -240,7 +237,7 @@ render();
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="auth-config.js"></script><script defer src="auth.js?v=6"></script>
 <script src="hyphen.js?v=2"></script>
-<script src="dev.js"></script>
+<script src="dev.js?v=2"></script>
 <script src="motion.js?v=11"></script>
 </body>
 </html>

@@ -355,16 +355,34 @@ function arrowKeys(el, cycle, onMove) {
 // Mistakes saved in the browser: { "sentence:part": { wrong, streak, last } }
 // After 2 correct answers in a row a mistake moves to the fixed list (FIXED_KEY).
 const MISTAKES_KEY = "rasyba-mistakes", FIXED_KEY = "rasyba-fixed";
+// With game-core.js loaded the lists come from the new layer ("mistakes2", leaves after right on 2 different days)
+// in this same old shape. The old keys are never deleted: GameCore.normalize brings in any id mistakes2 lacks.
+function gameList(p, key, mainKey, fixedKey) {
+  const GC = window.GameCore;
+  if (!GC || (key !== mainKey && key !== fixedKey)) return null;
+  try { return GC.legacyView(GC.createStore(localStorage).read().mistakes2, p, key === fixedKey); } catch { return null; }
+}
+function gameListSave(p, m, key, mainKey, fixedKey) {
+  const GC = window.GameCore;
+  if (!GC || (key !== mainKey && key !== fixedKey)) return;
+  try { const s = GC.createStore(localStorage), st = s.read(); s.set("mistakes2", GC.applyListSave(st.mistakes2, p, key === fixedKey, m, Date.now())); } catch {}
+}
 function loadMistakes(key = MISTAKES_KEY) {
-  let m; try { m = JSON.parse(localStorage.getItem(key)) || {}; } catch { m = {}; }
+  let m = gameList("r", key, MISTAKES_KEY, FIXED_KEY);
+  if (!m) try { m = JSON.parse(localStorage.getItem(key)) || {}; } catch { m = {}; }
   for (const id in m) {
     const [si, k] = id.split(":").map(Number), p = SENTENCES[si] && parse(SENTENCES[si])[k];
     if (!p || p.t !== undefined) delete m[id];
   }
   return m;
 }
-const saveMistakes = (m, key = MISTAKES_KEY) => { localStorage.setItem(key, JSON.stringify(m)); window.onProgressSaved?.(); };
+const saveMistakes = (m, key = MISTAKES_KEY) => {
+  try { localStorage.setItem(key, JSON.stringify(m)); } catch {}
+  gameListSave("r", m, key, MISTAKES_KEY, FIXED_KEY);
+  window.onProgressSaved?.();
+};
 function recordAnswer(si, k, ok, given) {
+  if (window.Game) return void window.Game.answer("r:" + si + ":" + k, ok, given);
   const m = loadMistakes(), f = loadMistakes(FIXED_KEY), id = si + ":" + k;
   if (ok) {
     if (m[id] && ++m[id].streak >= 2) { f[id] = { wrong: m[id].wrong, last: m[id].last, fixed: Date.now() }; delete m[id]; }

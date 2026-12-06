@@ -2,7 +2,7 @@
 <html lang="lt">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Patikrink nuotrauką</title>
 <style>
   * { box-sizing:border-box; }
@@ -13,12 +13,12 @@
   /* pick a photo: the whole box is the file button, also takes drag & drop */
   .drop { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; min-height:240px; padding:28px; border-radius:var(--r-lg); border:2px dashed var(--line); background:var(--card); color:var(--muted); text-align:center; cursor:pointer; transition:border-color 150ms ease, background 150ms ease; }
   .drop[hidden] { display:none; }
-  .drop svg { width:36px; height:36px; color:var(--accent); }
+  .drop svg { width:36px; height:36px; color:var(--pink); }
   .drop b { color:var(--ink); font-size:17px; font-weight:700; }
   .drop span { font-size:14px; max-width:40ch; }
-  @media (hover:hover) and (pointer:fine) { .drop:hover { border-color:var(--sky); background:var(--accent-softer); } }
-  .drop.over { border-color:var(--accent); background:var(--accent-softer); }
-  .drop:has(input:focus-visible) { outline:2px solid var(--accent); outline-offset:3px; }
+  @media (hover:hover) and (pointer:fine) { .drop:hover { border-color:var(--line); background:var(--card); } }
+  .drop.over { border-color:var(--pink); background:var(--card); }
+  .drop:has(input:focus-visible) { outline:2px solid var(--pink); outline-offset:3px; }
   .drop input { position:absolute; width:1px; height:1px; opacity:0; }
   /* picked: the photo + actions */
   .pick { display:grid; gap:16px; }
@@ -28,31 +28,30 @@
   .pick .row button { min-height:44px; border:none; font-family:inherit; font-size:16px; cursor:pointer; }
   .pick .row button[aria-busy=true] { opacity:.6; cursor:progress; }
   .pick .row button[aria-disabled=true] { opacity:.45; cursor:default; }
-  .pick .row button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .pick .row button:focus-visible { outline:2px solid var(--pink); outline-offset:2px; }
   #status { margin:14px 0 0; font-size:15px; line-height:1.5; color:var(--muted); }
   #status:empty { margin:0; } /* stays in the a11y tree, so the first message gets read out */
   #status.bad { color:var(--bad); }
   #status.quiet { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   /* results */
   #out h2 { font-size:18px; margin:28px 0 12px; }
-  .fix { padding:14px 18px; margin-bottom:10px; border-radius:var(--r); background:var(--card); box-shadow:inset 0 0 0 2px var(--line); }
+  .fix { padding:14px 18px; margin-bottom:10px; border-radius:var(--r); background:var(--card);  }
   .fix .w { font-size:17px; font-weight:600; }
   .fix .w s { color:var(--bad); text-decoration-thickness:2px; }
   .fix .w b { color:var(--ok); }
   .fix p { margin:6px 0 0; font-size:14px; line-height:1.45; color:var(--muted); }
-  .none { margin-top:20px; padding:18px; border-radius:var(--r); background:var(--ok-soft); color:var(--ok); font-weight:600; }
+  .none { margin-top:20px; padding:18px; border-radius:var(--r); background:var(--card); color:var(--ok); font-weight:600; }
   /* loading: grey rows in the result layout */
-  .skel { height:64px; margin-bottom:10px; border-radius:var(--r); background:var(--card); box-shadow:inset 0 0 0 2px var(--line); animation:skel 1.2s ease-in-out infinite; }
+  .skel { height:64px; margin-bottom:10px; border-radius:var(--r); background:var(--card);  animation:skel 1.2s ease-in-out infinite; }
   #out .skel:first-child { margin-top:20px; }
   @keyframes skel { 50% { opacity:.5; } }
   @media (prefers-reduced-motion: reduce) { .skel { animation:none; } }
 </style>
+<link rel="stylesheet" href="theme.css?v=36">
+<script src="head.js?v=1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%239fb4ff%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-family=%27Arial%27 font-weight=%27bold%27 font-size=%2738%27 fill=%27%231a1400%27 text-anchor=%27middle%27%3E%C4%84%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="theme.css?v=33">
-<script>try { const s = JSON.parse(localStorage.getItem("settings")) || {}; for (const k in s) if (s[k]) document.documentElement.classList.add("set-" + k); } catch {}
-try { const f = location.pathname.split("/").pop(), h = location.hash.slice(1), t = { "rasyba.html": "rasyba", "skyryba.html": "skyryba", "test.html": "test" }[f] || (f === "pratimai.html" ? (["rusis", "kultura"].includes(h) ? h : "kartu") : ""); if (t) document.documentElement.dataset.topic = t; } catch {}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;700&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23eba3b8%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-family=%27Arial%27 font-weight=%27bold%27 font-size=%2738%27 fill=%27%231a1014%27 text-anchor=%27middle%27%3E%C4%84%3C/text%3E%3C/svg%3E">
 </head>
 <body>
 <main>
@@ -74,7 +73,7 @@ try { const f = location.pathname.split("/").pop(), h = location.hash.slice(1), 
   <p id="status" role="status"></p>
   <div id="out"></div>
 </main>
-<script src="shell.js?v=22"></script>
+<script src="shell.js?v=24"></script>
 <script src="game.js?v=2"></script>
 <script src="photo-ai.js?v=2"></script>
 <script>
@@ -144,7 +143,7 @@ try { const f = location.pathname.split("/").pop(), h = location.hash.slice(1), 
 })();
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="auth-config.js"></script><script defer src="auth.js?v=6"></script>
-<script src="dev.js"></script>
+<script src="dev.js?v=2"></script>
 <script src="motion.js?v=11"></script>
 </body>
 </html>

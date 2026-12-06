@@ -6,17 +6,22 @@
   // keepalive so the last save still goes out when the page is closed
   const sb = supabase.createClient(cfg.url, cfg.anonKey, { global: { fetch: (u, o) => fetch(u, { ...o, keepalive: true }) } });
   window.sbAuth = sb; // login.js (index.html) uses the same client
-  const KEYS = ["rasyba-mistakes", "rasyba-fixed", "skyryba-mistakes", "skyryba-fixed", "pratimai-mistakes", "game"];
+  const GC = window.GameCore; // game-core.js: merges + normalize for the game keys (absent = old behaviour)
+  const OLD_KEYS = ["rasyba-mistakes", "rasyba-fixed", "skyryba-mistakes", "skyryba-fixed", "pratimai-mistakes"];
+  const NEW_KEYS = ["mistakes2", "reviews", "tests", "exams"];
+  const KEYS = [...OLD_KEYS, "game", ...NEW_KEYS];
   const DIRTY = "sync-dirty", OWNER = "sync-owner";
-  const read = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } };
+  const read = k => { try { return JSON.parse(localStorage.getItem(k)) || (k === "tests" ? [] : {}); } catch { return k === "tests" ? [] : {}; } };
+  const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v ?? (k === "tests" ? [] : {}))); } catch {} };
   const snapshot = () => Object.fromEntries(KEYS.map(k => [k, read(k)]));
-  // game's keys never change (xp, days, done), so its numbers go into the signature too
-  const sig = o => KEYS.map(k => Object.keys(o[k] || {}).sort().join()).join("|") + `|${o.game?.xp || 0}|${o.game?.days?.length || 0}`;
+  // anything a reload would show differently (game keys compared after normalize, so shape-only changes don't reload)
+  const norm = o => GC ? GC.normalize(o) : o;
+  const sig = o => { const n = norm(o); return OLD_KEYS.map(k => Object.keys(o[k] || {}).sort().join()).join("|") + "|" + JSON.stringify([n.game?.xp || 0, n.game?.days?.length || 0, ...NEW_KEYS.map(k => n[k] || null)]); };
   // XP and streak days from two devices: keep the most XP, all practised days and everything solved on either side
   const mergeGame = (a = {}, b = {}) => {
     const done = { ...(a.done || {}) };
     for (const t in b.done || {}) done[t] = { ...(done[t] || {}), ...b.done[t] };
-    return { xp: Math.max(a.xp || 0, b.xp || 0), days: [...new Set([...(a.days || []), ...(b.days || [])])].sort().slice(-400), done };
+    return { ...a, ...b, xp: Math.max(a.xp || 0, b.xp || 0), days: [...new Set([...(a.days || []), ...(b.days || [])])].sort().slice(-400), done };
   };
   let user = null, timer = null;
 
@@ -24,32 +29,37 @@
     timer = null;
     if (!user) return;
     const { error } = await sb.from("progress").upsert({ user_id: user.id, data: snapshot(), updated_at: new Date().toISOString() });
-    if (!error) localStorage.removeItem(DIRTY);
+    if (!error) try { localStorage.removeItem(DIRTY); } catch {}
   }
   // data.js / skyryba-data.js call this after every save
-  window.onProgressSaved = () => { localStorage.setItem(DIRTY, "1"); clearTimeout(timer); timer = setTimeout(push, 800); };
+  window.onProgressSaved = () => { try { localStorage.setItem(DIRTY, "1"); } catch {} clearTimeout(timer); timer = setTimeout(push, 800); };
   addEventListener("pagehide", () => { if (timer) { clearTimeout(timer); push(); } });
 
   // First login in this browser: join both sides. Unsaved local changes: this browser wins. Otherwise: the account wins.
   async function pull() {
     const { data, error } = await sb.from("progress").select("data").eq("user_id", user.id).maybeSingle();
     if (error) return;
-    const cloud = data?.data, local = snapshot(), owner = localStorage.getItem(OWNER);
+    const cloud = data?.data, local = snapshot();
+    let owner = null; try { owner = localStorage.getItem(OWNER); } catch {}
+    let dirty = false; try { dirty = !!localStorage.getItem(DIRTY); } catch {}
+    if (owner === user.id && !cloud) return push();
+    // first login here = join both sides; another account's leftovers = drop them;
+    // unsaved local changes win the old lists, otherwise the account does; game keys are always joined
+    const mode = owner !== user.id ? (owner ? "other" : "first") : dirty ? "dirty" : "clean";
     let out;
-    if (owner !== user.id) {
-      // never logged in here = keep this browser's mistakes too; another account's leftovers = drop them
+    if (GC) out = GC.pullMerge(cloud || {}, local, mode);
+    else {
+      // game-core.js not on this page: the old merge, game keys passed through
       out = {};
-      for (const k of KEYS) out[k] = owner ? { ...(cloud?.[k] || {}) } : k === "game" ? mergeGame(cloud?.game, local.game) : { ...(cloud?.[k] || {}), ...local[k] };
-      for (const [m, f] of [["rasyba-mistakes", "rasyba-fixed"], ["skyryba-mistakes", "skyryba-fixed"]])
-        for (const id in out[m]) if (out[f][id]) (owner || !(id in local[f]) || id in local[m]) ? delete out[f][id] : delete out[m][id];
-      localStorage.setItem(OWNER, user.id);
-    } else if (!cloud) {
-      return push();
-    } else if (localStorage.getItem(DIRTY)) {
-      // unsaved local changes win, but XP / days from another device are joined in, not overwritten
-      out = { ...local, game: mergeGame(cloud.game, local.game) };
-    } else out = { ...cloud, game: mergeGame(cloud.game, local.game) };
-    KEYS.forEach(k => localStorage.setItem(k, JSON.stringify(out[k] || {})));
+      for (const k of OLD_KEYS) out[k] = mode === "other" ? { ...(cloud?.[k] || {}) } : mode === "first" ? { ...(cloud?.[k] || {}), ...local[k] } : { ...((mode === "dirty" ? local : cloud)[k] || {}) };
+      if (mode === "first" || mode === "other")
+        for (const [m, f] of [["rasyba-mistakes", "rasyba-fixed"], ["skyryba-mistakes", "skyryba-fixed"]])
+          for (const id in out[m]) if (out[f][id]) (mode === "other" || !(id in local[f]) || id in local[m]) ? delete out[f][id] : delete out[m][id];
+      out.game = mode === "other" ? cloud?.game || {} : mergeGame(cloud?.game, local.game);
+      for (const k of NEW_KEYS) out[k] = mode === "other" ? cloud?.[k] : (mode === "dirty" ? local : cloud?.[k] ? cloud : local)[k];
+    }
+    if (owner !== user.id) try { localStorage.setItem(OWNER, user.id); } catch {}
+    KEYS.forEach(k => write(k, out[k]));
     await push();
     // not on the login page: a reload there would drop a password-reset link before login.js reads it
     if (sig(out) !== sig(local) && !document.getElementById("lForm")) location.reload();

@@ -1,4 +1,4 @@
-// App shell (Taskora-style): sidebar menu + top bar around the page's <main>.
+// App shell: plain sidebar (above 900px) or bottom tab bar (up to 900px) + top bar around the page's <main>.
 // Landing page: wraps .wrap instead and puts ☰ into its own nav (no top bar, it already has one).
 // Runs before auth.js (deferred), so the login button lands in the top bar's #authSlot.
 (() => {
@@ -33,19 +33,17 @@
   // pratimai.html is 3 sections, told apart by #kartu / #rusis / #kultura
   const here = () => page === "pratimai.html" ? "pratimai.html#" + (location.hash.slice(1) || "kartu") : page;
   const cur = items.find(i => i[0] === here()) || ["", "Treniruoklis"];
-  // each topic has its own colour (theme.css --c-*); <html data-topic> recolours the page's buttons, focus and progress.
-  // The page's <head> sets it before first paint; here it only follows #kartu / #rusis / #kultura changes.
+  // <html data-topic> follows #kartu / #rusis / #kultura (the <head> sets it before first paint). It maps to no colour now.
   const TOPIC = { "rasyba.html": "rasyba", "skyryba.html": "skyryba", "test.html": "test", "pratimai.html#kartu": "kartu", "pratimai.html#rusis": "rusis", "pratimai.html#kultura": "kultura" };
-  const tcol = href => TOPIC[href] ? ` style="--t:var(--c-${TOPIC[href]})"` : "";
   const setTopic = () => { const t = TOPIC[here()]; t ? document.documentElement.dataset.topic = t : delete document.documentElement.dataset.topic; };
   setTopic();
   // sidebar: Apžvalga, the "Pratimai" group (folds open; in the icon rail it's a flyout), then Klaidos + Nuotrauka
   const isPr = i => !["app.html", "klaidos.html", "nuotrauka.html"].includes(i[0]);
   const svg = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
   const on = href => href === cur[0] ? ' class="on" aria-current="page"' : "";
-  const link = ([href, label, ic]) => `<a href="${href}"${on(href)}${tcol(href)} data-label="${label}">${svg(ic)}<span class="sl">${label}</span>${href === "klaidos.html" && n ? `<b>${n > 99 ? "99+" : n}</b>` : ""}</a>`;
-  // exercise rows: label left, icon in a small round badge right (yellow on the current page)
-  const sub = ([href, label, ic]) => `<a href="${href}"${on(href)}${tcol(href)}><span class="sl">${label}</span><i>${svg(ic)}</i></a>`;
+  const link = ([href, label, ic]) => `<a href="${href}"${on(href)} data-label="${label}">${svg(ic)}<span class="sl">${label}</span>${href === "klaidos.html" && n ? `<b>${n > 99 ? "99+" : n}</b>` : ""}</a>`;
+  // exercise rows: indented under Pratimai, text only
+  const sub = ([href, label]) => `<a href="${href}"${on(href)}><span class="sl">${label}</span></a>`;
   const top = items.filter(i => !isPr(i));
   const GKEY = "sidebar-pratimai";
   let gOpen = isPr(cur) && cur[0] !== "";
@@ -56,7 +54,7 @@
   shell.innerHTML = `
     <aside class="sbar" id="sbar">
       <div class="shead">
-        <a class="slogo" href="app.html" data-label="Treniruoklis"><span>Ą</span><em class="sl">Treniruoklis</em></a>
+        <a class="slogo" href="app.html" data-label="Treniruoklis"><span aria-hidden="true">Ą</span><em class="sl">Treniruoklis</em></a>
         <button class="srail" id="srail" type="button">${svg("panel")}${svg("arrow")}</button>
       </div>
       <nav>
@@ -72,7 +70,7 @@
     <div class="smain">
       <header class="tbar">
         <button class="sburger" id="sburger" type="button" aria-label="Rodyti arba slėpti meniu" aria-controls="sbar" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-        ${page === "app.html" ? "" : `<a class="sback" href="app.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Pradžia</a>`}
+        ${page === "app.html" ? "" : `<a class="sback" href="app.html" aria-label="Pradžia"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Pradžia</span></a>`}
         <div class="crumb"><a href="app.html">Treniruoklis</a><span>/</span><b>${cur[1]}</b></div>
         <details class="sset" id="sset">
           <summary aria-label="Nustatymai" title="Nustatymai"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.3a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.7l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.7v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></summary>

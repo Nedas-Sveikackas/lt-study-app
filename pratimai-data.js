@@ -137,13 +137,20 @@ const PR_MODES = {
 
 // Mistakes: { "mode:index": { wrong, streak, last } } – after 2 right answers in a row the item counts as fixed
 const PR_KEY = "pratimai-mistakes";
+// with game-core.js the list comes from the new layer (see data.js gameList); pratimai has no fixed list
 function prLoad() {
-  let m; try { m = JSON.parse(localStorage.getItem(PR_KEY)) || {}; } catch { m = {}; }
+  let m = typeof gameList === "function" ? gameList("p", PR_KEY, PR_KEY, null) : null;
+  if (!m) try { m = JSON.parse(localStorage.getItem(PR_KEY)) || {}; } catch { m = {}; }
   for (const id in m) { const [mode, i] = id.split(":"); if (!PR_MODES[mode]?.items[+i]) delete m[id]; }
   return m;
 }
-const prSave = m => { localStorage.setItem(PR_KEY, JSON.stringify(m)); window.onProgressSaved?.(); };
+const prSave = m => {
+  try { localStorage.setItem(PR_KEY, JSON.stringify(m)); } catch {}
+  if (typeof gameListSave === "function") gameListSave("p", m, PR_KEY, PR_KEY, null);
+  window.onProgressSaved?.();
+};
 function prRecord(mode, i, ok, given) {
+  if (window.Game) return void window.Game.answer("p:" + mode + ":" + i, ok, given);
   const m = prLoad(), id = mode + ":" + i;
   if (ok) { if (m[id] && ++m[id].streak >= 2) delete m[id]; }
   else m[id] = { wrong: (m[id]?.wrong || 0) + 1, streak: 0, last: given };

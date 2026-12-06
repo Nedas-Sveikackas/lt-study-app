@@ -2,39 +2,37 @@
 <html lang="lt">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Skyrybos treniruoklis</title>
-<style>
-  :root { --bg:#f6f4ef; --card:#fff; --ink:#1d1d1f; --muted:#6b6b70; --line:#e3e0d8; --ok:#1f8a4c; --bad:#c62828; --accent:#1c1915; }
-  * { box-sizing:border-box; }
+<style>  * { box-sizing:border-box; }
   body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); }
   main { max-width:760px; margin:0 auto; padding:24px 16px 60px; }
   .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
   .back { color:var(--muted); text-decoration:none; font-size:14px; }
-  .mode { font-size:14px; color:var(--accent); text-decoration:none; }
+  .mode { font-size:14px; color:var(--pink); text-decoration:none; }
   h1 { font-size:22px; margin:0 0 4px; }
   .sub { color:var(--muted); margin:0 0 20px; font-size:14px; line-height:1.5; }
   .card { background:var(--card); border:2px solid var(--line); border-radius:16px; padding:22px; }
   .sentence { font-size:19px; line-height:2.2; }
   /* clickable gap between words */
-  .gap { display:inline-block; min-width:14px; height:28px; padding:0 3px; margin:0 1px; vertical-align:middle; border:none; border-radius:6px; background:transparent; font:inherit; font-size:20px; font-weight:700; color:var(--accent); cursor:pointer; line-height:28px; transition:background .12s; }
-  .gap:hover { background:var(--accent-soft); }
+  .gap { display:inline-block; min-width:14px; height:28px; padding:0 3px; margin:0 1px; vertical-align:middle; border:none; border-radius:6px; background:transparent; font:inherit; font-size:20px; font-weight:700; color:var(--pink); cursor:pointer; line-height:28px; transition:background .12s; }
+  .gap:hover { background:var(--card); }
   /* bigger invisible tap area on touch screens, the gap itself looks the same */
   @media (pointer: coarse) { .gap { position:relative; } .gap::after { content:""; position:absolute; inset:-8px -7px; } }
-  .gap:focus { outline:2px solid var(--accent); outline-offset:1px; background:var(--sky); }
-  .gap.set { background:var(--accent-softer); }
-  .gap.ok { color:var(--ok); background:var(--ok-soft); }
-  .gap.bad { color:var(--bad); background:var(--bad-soft); }
-  .gap.miss { background:var(--bad-soft); box-shadow:inset 0 -2px 0 var(--bad); }
+  .gap:focus { outline:2px solid var(--pink); outline-offset:1px; background:var(--line); }
+  .gap.set { background:var(--card); }
+  .gap.ok { color:var(--ok); background:var(--card); }
+  .gap.bad { color:var(--bad); background:var(--card); }
+  .gap.miss { background:var(--card);  }
   .sentence.done .gap { cursor:default; }
   .gap.locked { cursor:default; color:var(--ink); font-weight:400; background:none; min-width:0; padding:0; }
   .actions { display:flex; gap:10px; margin-top:20px; flex-wrap:wrap; }
   .actions button { font:inherit; font-size:16px; padding:12px 20px; border-radius:12px; border:none; cursor:pointer; }
-  .primary { background:var(--btn); color:var(--btn-ink); }
+  .primary { background:var(--pink); color:var(--pink-ink); }
   .secondary { background:var(--line); color:var(--ink); }
   .result { margin-top:20px; }
   .score { font-weight:600; margin-bottom:12px; }
-  .mistake { border-left:4px solid var(--bad); background:var(--bad-soft); padding:10px 14px; border-radius:0 10px 10px 0; margin-bottom:10px; }
+  .mistake { border-left:4px solid var(--bad); background:var(--card); padding:10px 14px; border-radius:0 10px 10px 0; margin-bottom:10px; }
   .mistake .w, .good .w { font-size:17px; }
   .mistake .w s { color:var(--bad); } .w s { text-decoration:none; } .w u { text-decoration-thickness:2px; text-underline-offset:3px; }
   .mistake .w b, .good .w b { color:var(--ok); }
@@ -42,46 +40,45 @@
   .allok { color:var(--ok); font-weight:600; }
   .progress { position:relative; height:26px; margin:-6px 0 14px; font-size:13px; color:var(--muted); }
   .progress span { position:relative; z-index:1; }
-  .progress i { position:absolute; left:0; bottom:0; height:4px; background:var(--accent); border-radius:999px; z-index:1; }
+  .progress i { position:absolute; left:0; bottom:0; height:4px; background:var(--pink); border-radius:999px; z-index:1; }
   .progress::after { content:""; position:absolute; left:0; right:0; bottom:0; height:4px; background:var(--line); border-radius:999px; }
   .kept { color:var(--ok); font-weight:700; }
   .rsum { text-align:center; padding:10px 0 6px; }
   .rsum .big { font-size:48px; font-weight:800; line-height:1; }
   .rsum .pct { font-size:18px; color:var(--muted); margin-top:6px; }
-  .rsum.good .big { color:var(--ok); } .rsum.mid .big { color:var(--orange); } .rsum.low .big { color:var(--bad); }
+  .rsum.good .big { color:var(--ok); } .rsum.mid .big { color:var(--ink); } .rsum.low .big { color:var(--bad); }
   .ractions { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:16px; }
   .ractions button { font:inherit; font-size:16px; padding:12px 20px; border-radius:12px; border:none; cursor:pointer; }
   .ractions .fixbtn { margin-top:0; padding:12px 20px; }
   .empty { color:var(--muted); line-height:1.6; }
-  .fixbtn { display:inline-block; margin-top:6px; padding:10px 16px; border-radius:12px; background:var(--bad); color:#fff; text-decoration:none; font-weight:600; font-size:15px; }
+  .fixbtn { display:inline-block; margin-top:6px; padding:10px 16px; border-radius:12px; background:var(--bad); color:var(--ink); text-decoration:none; font-weight:600; font-size:15px; }
   .rightlist { margin:14px 0 10px; }
   .rightlist > summary { cursor:pointer; color:var(--ok); font-weight:600; list-style:none; user-select:none; margin-bottom:10px; }
   .rightlist > summary::-webkit-details-marker { display:none; }
   .rightlist > summary::after { content:" ▾"; display:inline-block; transition:transform .2s; }
   .rightlist[open] > summary::after { transform:rotate(180deg); }
-  .good { border-left:4px solid var(--ok); background:var(--ok-soft); padding:10px 14px; border-radius:0 10px 10px 0; margin-bottom:10px; animation:slide .25s ease-out; }
+  .good { border-left:4px solid var(--ok); background:var(--card); padding:10px 14px; border-radius:0 10px 10px 0; margin-bottom:10px; animation:slide .25s ease-out; }
   .full { margin-top:8px; font-size:14px; }
-  .full summary { cursor:pointer; color:var(--accent); font-weight:600; list-style:none; user-select:none; }
+  .full summary { cursor:pointer; color:var(--pink); font-weight:600; list-style:none; user-select:none; }
   .full summary::-webkit-details-marker { display:none; }
   .full summary::after { content:" ▾"; display:inline-block; transition:transform .2s; }
   .full[open] summary::after { transform:rotate(180deg); }
   .full .body { margin-top:8px; padding:10px 12px; background:var(--card); border:2px solid var(--line); border-radius:10px; color:var(--ink); line-height:1.55; animation:slide .25s ease-out; }
   .full .body p { margin:0 0 8px; } .full .body p:last-child { margin:0; }
-  .picker { position:absolute; display:flex; gap:4px; padding:5px; background:var(--pop); border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,.18); transform:translate(-50%, -100%); z-index:10; animation:pop .15s ease-out; }
-  .picker::after { content:""; position:absolute; left:50%; bottom:-5px; width:10px; height:10px; background:var(--pop); transform:translateX(-50%) rotate(45deg); }
-  .picker button { width:36px; height:36px; border:none; border-radius:8px; background:var(--sky-soft); color:var(--ink); font:inherit; font-size:20px; font-weight:700; cursor:pointer; position:relative; z-index:1; }
-  .picker button:hover { background:var(--accent); }
-  .picker button.cur { background:var(--topic-soft); box-shadow:inset 0 0 0 2px var(--sky); }
+  .picker { position:absolute; display:flex; gap:4px; padding:5px; background:var(--card); border-radius:12px;  transform:translate(-50%, -100%); z-index:10; animation:pop .15s ease-out; }
+  .picker::after { content:""; position:absolute; left:50%; bottom:-5px; width:10px; height:10px; background:var(--card); transform:translateX(-50%) rotate(45deg); }
+  .picker button { width:36px; height:36px; border:none; border-radius:8px; background:var(--card); color:var(--ink); font:inherit; font-size:20px; font-weight:700; cursor:pointer; position:relative; z-index:1; }
+  .picker button:hover { background:var(--pink); }
+  .picker button.cur { background:var(--card);  }
   @keyframes pop { from { opacity:0; transform:translate(-50%, -85%) scale(.92); } }
   .full .body .src { font-size:12px; color:var(--muted); margin-bottom:8px; }
   @keyframes slide { from { opacity:0; transform:translateY(-8px); } }
 </style>
+<link rel="stylesheet" href="theme.css?v=36">
+<script src="head.js?v=1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%239fb4ff%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-family=%27Arial%27 font-weight=%27bold%27 font-size=%2738%27 fill=%27%231a1400%27 text-anchor=%27middle%27%3E%C4%84%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="theme.css?v=33">
-<script>try { const s = JSON.parse(localStorage.getItem("settings")) || {}; for (const k in s) if (s[k]) document.documentElement.classList.add("set-" + k); } catch {}
-try { const f = location.pathname.split("/").pop(), h = location.hash.slice(1), t = { "rasyba.html": "rasyba", "skyryba.html": "skyryba", "test.html": "test" }[f] || (f === "pratimai.html" ? (["rusis", "kultura"].includes(h) ? h : "kartu") : ""); if (t) document.documentElement.dataset.topic = t; } catch {}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;700&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23eba3b8%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-family=%27Arial%27 font-weight=%27bold%27 font-size=%2738%27 fill=%27%231a1014%27 text-anchor=%27middle%27%3E%C4%84%3C/text%3E%3C/svg%3E">
 </head>
 <body>
 <main>
@@ -101,7 +98,7 @@ try { const f = location.pathname.split("/").pop(), h = location.hash.slice(1), 
     <div class="result" id="result"></div>
   </div>
 </main>
-<script src="shell.js?v=22"></script>
+<script src="shell.js?v=24"></script>
 <script src="game.js?v=2"></script>
 
 <script src="data.js?v=2x"></script>
@@ -281,10 +278,9 @@ updateModeLink();
 roundStart(() => Math.min(ROUND_SIZE, pool().length), "skyryba.html?klaidos", pickNext, fix => load(fix.i, fix.keys ? fix : null), showNoMistakes);
 roundGo(0);
 </script>
-<script src="demo-report.js"></script><!-- DEMO: remove later -->
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="auth-config.js"></script><script defer src="auth.js?v=6"></script>
 <script src="hyphen.js?v=2"></script>
-<script src="dev.js"></script>
+<script src="dev.js?v=2"></script>
 <script src="motion.js?v=11"></script>
 </body>
 </html>
