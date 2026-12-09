@@ -252,6 +252,50 @@ test("xp: same answer submitted twice pays once", () => {
   assert.equal(b.state.game.done.rusis["rusis:2"], 1);
 });
 
+test("xp per item: a 3 blank new sentence all right pays +10 once, not +30", () => {
+  const D = "2026-12-01", ans = [0, 1, 2].map(k => ({ id: "r:4:" + k, ok: true, given: "a" }));
+  const r = GC.applyItem({}, ans, { today: D, now: 1 });
+  assert.equal(r.xp, 10); assert.equal(r.state.game.xp, 10);
+  assert.equal(Object.keys(r.state.reviews).length, 3); // every blank still scheduled
+  // same day again: easy repeat, 0
+  assert.equal(GC.applyItem(r.state, ans, { today: D, now: 2 }).xp, 0);
+  // next day: due review, +5 once
+  const d = GC.applyItem(r.state, ans, { today: GC.addDays(D, 1), now: 3 });
+  assert.equal(d.xp, 5);
+});
+test("xp per item: one wrong blank -> 0, allRight:false -> 0, wrong blank recorded", () => {
+  const D = "2026-12-01";
+  const r = GC.applyItem({}, [{ id: "r:5:0", ok: true }, { id: "r:5:1", ok: false, given: "x" }], { today: D, now: 1 });
+  assert.equal(r.xp, 0); assert.ok(GC.isOpen(r.state.mistakes2["r:5:1"]));
+  assert.equal(r.state.mistakes2["r:5:1"].last, "x");
+  // an empty blank the page did not record: the caller says allRight:false
+  assert.equal(GC.applyItem({}, [{ id: "r:6:0", ok: true }], { today: D, allRight: false }).xp, 0);
+});
+test("xp per item: a graduation pays +15 once per item, even with two graduations or xp:false", () => {
+  const D = "2026-12-01";
+  let s = GC.applyItem({}, [{ id: "s:1:0", ok: false, given: "" }, { id: "s:1:1", ok: false, given: "" }], { today: D, now: 1 }).state;
+  s = GC.applyItem(s, [{ id: "s:1:0", ok: true }, { id: "s:1:1", ok: true }], { today: GC.addDays(D, 1), now: 2 }).state;
+  const g = GC.applyItem(s, [{ id: "s:1:0", ok: true }, { id: "s:1:1", ok: true, xp: false }], { today: GC.addDays(D, 2), now: 3 });
+  assert.deepEqual(g.graduated, ["s:1:0", "s:1:1"]); assert.equal(g.xp, 15);
+});
+test("xp per item: non paying gaps are skipped, only non paying -> 0, garbage safe", () => {
+  const D = "2026-12-01";
+  assert.equal(GC.applyItem({}, [{ id: "s:2:0", ok: true }, { id: "s:2:1", ok: true, xp: false }], { today: D }).xp, 10);
+  assert.equal(GC.applyItem({}, [{ id: "s:3:1", ok: true, xp: false }], { today: D }).xp, 0);
+  assert.equal(GC.applyItem({}, [], { today: D }).xp, 0);
+  for (const g of GARBAGE) { const b = GC.applyItem(g, g, g); assert.equal(b.xp, 0); shapeOK(b.state); }
+  assert.equal(GC.applyItem({}, [null, { id: "bad" }, { id: "r:7:0", ok: "yes" }], { today: D }).xp, 0);
+  assert.equal(GC.itemXp(null), 0); assert.equal(GC.itemXp([{ ok: true, isNew: true }], false), 0);
+});
+test("xp per item: a full 10 sentence first set stays at level 1", () => {
+  let st = {}, total = 0;
+  for (let si = 0; si < 10; si++) {
+    const r = GC.applyItem(st, [0, 1, 2, 3].map(k => ({ id: `r:${si}:${k}`, ok: true })), { today: "2026-12-01", now: si + 1 });
+    st = r.state; total += r.xp;
+  }
+  assert.equal(total, 100); assert.equal(GC.level(st.game.xp).n, 1);
+});
+
 // ---------- reviews ----------
 test("reviews: 1, 3, 7 days; wrong back to 1; past due counts as due", () => {
   let r = GC.reviewAnswer({}, "r:1:1", true, "2026-12-01").reviews;

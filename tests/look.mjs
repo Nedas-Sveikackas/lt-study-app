@@ -1,4 +1,5 @@
-// The look holds on every page: near-black ground, Instrument Sans, no gradients, no coloured glows or shadows.
+// The Naktis look holds on every page, whatever the phone's light/dark setting: near-black ground #121214,
+// Instrument Sans headings, one lime #d3f27a, no pure black, no gradients, no coloured glows or shadows.
 // node tests/look.mjs [base url]   (default http://127.0.0.1:5577, started from the repo if nothing answers)
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
@@ -21,8 +22,9 @@ if (!(await up())) {
 
 const browser = await chromium.launch();
 const fails = [];
-for (const [w, h] of [[390, 844], [1440, 900]]) {
-  const ctx = await browser.newContext({ viewport: { width: w, height: h } });
+const GROUND = { light: 'rgb(18, 18, 20)', dark: 'rgb(18, 18, 20)' };
+for (const scheme of ['light', 'dark']) for (const [w, h] of [[390, 844], [1440, 900]]) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: scheme });
   const page = await ctx.newPage();
   // stale dev overrides would hide the look; start each page clean
   await page.addInitScript(() => { try { localStorage.removeItem('dev-changes'); } catch {} });
@@ -30,13 +32,16 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
     await page.goto(`${BASE}/${p}`, { waitUntil: 'load' });
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(150);
-    const r = await page.evaluate(() => {
+    const r = await page.evaluate(({ ground, dark }) => {
       const out = [];
       const cs = getComputedStyle(document.body);
-      if (cs.backgroundColor !== 'rgb(18, 17, 19)') out.push(`body background ${cs.backgroundColor}`);
+      if (cs.backgroundColor !== ground) out.push(`body background ${cs.backgroundColor}`);
+      if (dark && getComputedStyle(document.documentElement).colorScheme !== 'dark') out.push(`html color-scheme ${getComputedStyle(document.documentElement).colorScheme}`);
       if (!/^"?Instrument Sans"?/.test(cs.fontFamily)) out.push(`body font ${cs.fontFamily}`);
-      const pink = getComputedStyle(document.documentElement).getPropertyValue('--pink').trim().toLowerCase();
-      if (pink !== '#eba3b8') out.push(`--pink is "${pink}"`);
+      const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim().toLowerCase();
+      if (accent !== '#d3f27a') out.push(`--accent is "${accent}"`);
+      const h = document.querySelector('h1, h2');
+      if (h && !/Instrument Sans/.test(getComputedStyle(h).fontFamily)) out.push(`heading font ${getComputedStyle(h).fontFamily}`);
       // a shadow may only be black / transparent (rgba(0,0,0,a)); colours are rgb(...) in computed values
       const okShadow = s => s === 'none' || [...s.matchAll(/rgba?\(([^)]*)\)/g)].every(m => { const [r, g, b, a] = m[1].split(',').map(Number); return (r === 0 && g === 0 && b === 0) || a === 0; });
       const name = el => el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/).join('.') : '');
@@ -48,15 +53,22 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
           if (/gradient\(/.test(s.backgroundImage)) out.push(`gradient on ${where}`);
           if (!okShadow(s.boxShadow)) out.push(`coloured shadow on ${where}: ${s.boxShadow}`);
           if (s.backdropFilter && s.backdropFilter !== 'none') out.push(`backdrop blur on ${where}`);
+          // dark: no pure black text, fill or edge on anything the dev panel does not own
+          if (dark && !el.closest('#dev-root, #dev-hl') && s.display !== 'none') {
+            const black = /^rgba?\(0, 0, 0(, 1)?\)$/;
+            if (black.test(s.color) && el.textContent.trim()) out.push(`pure black text on ${where}`);
+            if (black.test(s.backgroundColor)) out.push(`pure black fill on ${where}`);
+            for (const side of ['Top', 'Right', 'Bottom', 'Left']) if (parseFloat(s['border' + side + 'Width']) > 0 && s['border' + side + 'Style'] !== 'none' && black.test(s['border' + side + 'Color'])) { out.push(`pure black border on ${where}`); break; }
+          }
         }
       }
       return out;
-    });
-    for (const f of r) fails.push(`${p} @${w}: ${f}`);
+    }, { ground: GROUND[scheme], dark: true });
+    for (const f of r) fails.push(`${p} @${w} ${scheme}: ${f}`);
   }
   await ctx.close();
 }
 await browser.close();
 if (server) server.kill();
 if (fails.length) { console.log(`look: ${fails.length} fail\n` + fails.map(f => '  ' + f).join('\n')); process.exit(1); }
-console.log(`look: ${PAGES.length} pages x 2 sizes clean (bg #121113, Instrument Sans, pink #eba3b8, no gradient / coloured shadow / blur)`);
+console.log(`look: ${PAGES.length} pages x 2 sizes x light + dark settings clean (bg #121214, Instrument Sans headings, lime #d3f27a, no pure black in dark, no gradient / coloured shadow / blur)`);

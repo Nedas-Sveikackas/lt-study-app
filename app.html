@@ -3,20 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pradžia – Lietuvių kalbos treniruoklis</title>
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#121214">
+<title>Pradžia – Žiniuonis</title>
 <script>document.documentElement.classList.add("js"); setTimeout(() => { if (!window.__motion) document.documentElement.classList.remove("js"); }, 2500);</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;700&display=swap">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23eba3b8%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-family=%27Arial%27 font-weight=%27bold%27 font-size=%2738%27 fill=%27%231a1014%27 text-anchor=%27middle%27%3E%C4%84%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="theme.css?v=38">
-<link rel="stylesheet" href="css/pages-b.css?v=1">
-<script src="head.js?v=1"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;700&family=Newsreader:opsz,wght@6..72,500&family=Playfair+Display+SC:wght@700&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ccircle%20cx='50'%20cy='50'%20r='47'%20fill='%23ffe01b'%20stroke='%23231e15'%20stroke-width='5'/%3E%3Cg%20stroke='%23231e15'%20stroke-width='5'%20stroke-linejoin='round'%20stroke-linecap='round'%3E%3Cpath%20d='M22%2070%20C31%2067%2042%2068%2050%2073%20C58%2068%2069%2067%2078%2070'%20fill='none'/%3E%3Cpath%20d='M50%2037%20C42%2032%2031%2031%2024%2034%20V67%20C31%2064%2042%2065%2050%2070%20Z%20M50%2037%20C58%2032%2069%2031%2076%2034%20V67%20C69%2064%2058%2065%2050%2070%20Z'%20fill='%23fff'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="theme.css?v=44">
+<link rel="stylesheet" href="css/looks.css?v=15">
+<link rel="stylesheet" href="css/pages-b.css?v=5">
+<script src="head.js?v=7"></script>
 </head>
 <body>
 <main class="home">
-  <p class="big" id="today">Šiandien</p>
-  <p class="meta" id="todayMeta"></p>
-  <a class="btn primary go" id="go" href="rasyba.html">Tęsti</a>
+  <section class="today">
+    <p class="big" id="today">Šiandien</p>
+    <p class="meta" id="todayMeta"></p>
+    <a class="btn primary go" id="go" href="rasyba.html">Tęsti</a>
+  </section>
+  <section class="stat st-streak" aria-label="Serija"><p>Serija</p><b id="stStreak">0</b><small id="stStreakTxt">dienų iš eilės</small></section>
+  <section class="stat st-week" aria-label="Ši savaitė"><p>Ši savaitė</p><ol id="stWeek"></ol></section>
   <ul class="topics" id="topics">
     <li><a href="rasyba.html" data-k="rasyba">Rašyba<span id="n-rasyba"></span></a></li>
     <li><a href="skyryba.html" data-k="skyryba">Skyryba<span id="n-skyryba"></span></a></li>
@@ -25,11 +32,12 @@
     <li><a href="pratimai.html#kultura" data-k="kultura">Kalbos kultūra<span id="n-kultura"></span></a></li>
     <li><a href="test.html" data-k="test">Testas<span id="n-test">15 min.</span></a></li>
   </ul>
+  <section class="stat st-level" aria-label="Lygis"><p>Lygis <b id="stLvl">1</b></p><i class="stbar"><i id="stLvlBar"></i></i><small id="stLvlTxt"></small></section>
 </main>
-<script src="game-core.js?v=1"></script>
-<script src="shell.js?v=25"></script>
-<script src="game.js?v=3"></script>
-<script src="data.js?v=3"></script>
+<script src="game-core.js?v=2"></script>
+<script src="shell.js?v=29"></script>
+<script src="game.js?v=4"></script>
+<script src="data.js?v=4"></script>
 <script src="skyryba-data.js?v=4"></script>
 <script src="pratimai-data.js?v=4"></script>
 <script>
@@ -50,10 +58,12 @@
   const lastTopic = () => getLS(LAST_KEY) || "rasyba.html";
 
   const n = (k, forms) => `${k} ${P(k, forms)}`;
+  // the count gets Mailchimp's yellow marker box: "Šiandien [10] sakinių"
+  const big = t => { const el = $("today"), m = t.match(/^(\D*)(\d+)(.*)$/); if (!m) { el.textContent = t; return; } const k = document.createElement("mark"); k.textContent = m[2]; el.replaceChildren(m[1], k, m[3]); };
   const SAK = ["sakinys", "sakiniai", "sakinių"];
   const exam = G.nearestExam();
   const examTxt = exam ? (exam.days ? `${exam.name} po ${exam.days} d.` : `${exam.name} šiandien`) : "";
-  const meta = parts => [parts.filter(Boolean).join(", "), examTxt].filter(Boolean).join(" · ");
+  const meta = parts => [parts.filter(Boolean).join(", "), examTxt].filter(Boolean).join(", ");
   const counts = c => [c.review && n(c.review, ["kartojimas", "kartojimai", "kartojimų"]), c.mistakes && n(c.mistakes, ["klaida", "klaidos", "klaidų"]), c.new && n(c.new, ["naujas", "nauji", "naujų"])];
 
   // ---- app.html?done: the daily run was finished on a practice page ----
@@ -72,9 +82,9 @@
     if (run && run.counted) {
       const g = window.gameState?.();
       $("today").textContent = `Atlikta. +${run.gained || 0} XP`;
-      $("todayMeta").textContent = g ? [g.streak ? n(g.streak, ["diena", "dienos", "dienų"]) + " iš eilės" : "", `${g.level.n} lygis`].filter(Boolean).join(" · ") : "";
+      $("todayMeta").textContent = g ? [g.streak ? n(g.streak, ["diena", "dienos", "dienų"]) + " iš eilės" : "", `${g.level.n} lygis`].filter(Boolean).join(", ") : "";
       $("go").href = lastTopic();
-      fill();
+      fill(); stats();
       return;
     }
   }
@@ -86,11 +96,11 @@
   if (open) {
     const rest = run.items.slice(run.pos), c = { review: 0, mistakes: 0, new: 0 };
     rest.forEach(it => c[it.kind === "mistake" ? "mistakes" : it.kind === "review" ? "review" : "new"]++);
-    $("today").textContent = `Liko ${n(rest.length, SAK)}`;
+    big(`Liko ${n(rest.length, SAK)}`);
     $("todayMeta").textContent = meta(counts(c));
     $("go").href = pageOf(run.items[run.pos]);
   } else if (!doneToday && (set = G.dailySet()).items.length) {
-    $("today").textContent = `Šiandien ${n(set.items.length, SAK)}`;
+    big(`Šiandien ${n(set.items.length, SAK)}`);
     $("todayMeta").textContent = meta(counts(set.counts));
     $("go").href = pageOf(set.items[0]);
   } else {
@@ -105,6 +115,30 @@
     location.href = pageOf(set.items[0]);
   });
   fill();
+
+  // ---- bento stats (shown in the Naktis look): streak, nearest exam, this week's active days, level ----
+  function stats() {
+    try {
+      const g = window.gameState?.(); if (!g) return;
+      $("stStreak").textContent = g.streak;
+      $("stStreakTxt").textContent = (P(g.streak, ["diena", "dienos", "dienų"])) + " iš eilės";
+      // Naktis: the big card counts down to the exam
+      if (exam && document.documentElement.classList.contains("look-naktis")) {
+        const el = $("today"), b = document.createElement("b"), was = el.textContent.trim();
+        b.className = "cd"; b.textContent = exam.days;
+        if (exam.days) el.replaceChildren(`Iki ${exam.name} liko`, document.createElement("br"), b, " d."); else el.textContent = `${exam.name} šiandien`;
+        $("todayMeta").textContent = was; // the set status ("Šiandien 10 sakinių", "Liko 3...", "Atlikta...") moves under the countdown
+      }
+      const days = new Set(G.read().game.days || []), d0 = new Date(today + "T12:00:00"), wd = (d0.getDay() + 6) % 7;
+      const L = ["Pr", "An", "Tr", "Kt", "Pn", "Še", "Se"];
+      $("stWeek").innerHTML = L.map((t, i) => { const d = new Date(d0); d.setDate(d0.getDate() - wd + i); const k = G.core.day(d);
+        return `<li class="${days.has(k) ? "on" : ""}${i === wd ? " now" : ""}${i > wd ? " later" : ""}"><span></span>${t}</li>`; }).join("");
+      $("stLvl").textContent = g.level.n;
+      $("stLvlBar").style.width = Math.round(100 * g.level.into / g.level.per) + "%";
+      $("stLvlTxt").textContent = `${g.xp} XP, iki kito lygio ${g.level.per - g.level.into}`;
+    } catch {}
+  }
+  stats();
 
   // ---- topic rows: "solved / total", or "N kartoti" in pink when reviews are due ----
   function fill() {
@@ -133,9 +167,9 @@
   }
 })();
 </script>
-<script src="motion.js?v=11"></script>
+<script src="motion.js?v=12"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="auth-config.js"></script><script defer src="auth.js?v=7"></script>
 <script src="hyphen.js?v=2"></script>
-<script src="dev.js?v=2"></script>
+<script src="dev.js?v=3"></script>
 </body>
 </html>

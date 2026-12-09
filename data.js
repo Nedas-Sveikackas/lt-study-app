@@ -286,7 +286,10 @@ function wordAround(parts, k, fill) {
 
 // Correction line "yours → right" with only the differing letters/marks underlined.
 // right may hold several answers joined with "  arba  ".
+// an empty answer shows as a muted "(tuščia)", never a dash
+const EMPTY_ANS = "(tuščia)";
 function fixLine(yours, right) {
+  if (yours === EMPTY_ANS) return `<span class="nil">${EMPTY_ANS}</span> → <b>${right.split("  arba  ").map(esc).join("  arba  ")}</b>`;
   const same = (x, y) => x.toLowerCase() === y.toLowerCase(); // checking ignores case too
   const span = (a, b) => {
     let p = 0; while (p < a.length && p < b.length && same(a[p], b[p])) p++;

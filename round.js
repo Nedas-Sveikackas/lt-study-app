@@ -71,7 +71,7 @@ function roundUpdate() {
     return;
   }
   const it = round.items[round.pos];
-  const mode = !it ? "" : " · peržiūra";
+  const mode = !it ? "" : `<span class="pmode">peržiūra</span>`;
   document.getElementById("progress").innerHTML =
     `<span>Sakinys ${round.pos + 1} / ${round.size}${mode}</span><i style="width:${roundCount() / round.size * 100}%"></i>`;
   document.getElementById("next").textContent = roundNextOpen() === -1 ? "Rezultatai" : "Kitas";

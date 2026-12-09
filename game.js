@@ -22,8 +22,9 @@ window.ltPlural = (n, f) => { n = Math.abs(Math.floor(n)) || 0; const a = n % 10
     if (!pill) return;
     const g = store.read().game, s = GC.streakInfo(g, GC.day()), L = GC.level(g.xp);
     el.streak.classList.toggle("off", !s.streak);
-    el.streak.title = s.streak ? `${s.streak} d. iš eilės` : "Išspręsk vieną rinkinį šiandien";
-    el.s.textContent = s.streak; el.sTxt.textContent = ` d. iš eilės`;
+    // the visible "N d." is aria-hidden; screen readers get one line: "Serija: N d. iš eilės"
+    if (s.streak) el.streak.removeAttribute("title"); else el.streak.title = "Išspręsk vieną rinkinį šiandien";
+    el.s.textContent = s.streak; el.sTxt.textContent = `Serija: ${s.streak} d. iš eilės`;
     el.lvl.title = `${g.xp} XP, iki kito lygio ${L.per - L.into} XP`;
     el.l.textContent = L.n; el.xp.textContent = `${g.xp} XP`;
     el.bar.style.setProperty("--w", L.into / L.per);
@@ -35,11 +36,11 @@ window.ltPlural = (n, f) => { n = Math.abs(Math.floor(n)) || 0; const a = n % 10
     pill.className = "gstat";
     pill.setAttribute("role", "group");
     pill.setAttribute("aria-label", "Serija ir lygis");
-    pill.innerHTML = `<span class="gstreak">${flame}<span class="vh">Serija: </span><b></b><small aria-hidden="true">d.</small><span class="vh"></span></span>` +
+    pill.innerHTML = `<span class="gstreak">${flame}<span class="vh"></span><b aria-hidden="true"></b><small aria-hidden="true">d.</small></span>` +
       `<span class="glvl"><span class="vh">Lygis </span><b></b><span class="gbar"><i></i></span><small></small></span>`;
     tbar.querySelector(".sset")?.before(pill);
     const [st, lv] = pill.children;
-    el = { streak: st, s: st.querySelector("b"), sTxt: st.lastElementChild, lvl: lv, l: lv.querySelector("b"), bar: lv.querySelector("i"), xp: lv.querySelector("small") };
+    el = { streak: st, s: st.querySelector("b"), sTxt: st.querySelector(".vh"), lvl: lv, l: lv.querySelector("b"), bar: lv.querySelector("i"), xp: lv.querySelector("small") };
     render();
   }
 
@@ -76,15 +77,32 @@ window.ltPlural = (n, f) => { n = Math.abs(Math.floor(n)) || 0; const a = n % 10
     setTimeout(() => t.remove(), 2600);
   }
 
-  function answer(id, ok, given, opts = {}) {
-    const st = store.read(), before = GC.level(st.game.xp).n;
-    const r = GC.applyAnswer(st, id, ok, { given, today: GC.day(), now: Date.now(), xp: opts.xp });
+  // A page checking a whole sentence wraps its record calls in Game.beginItem() / Game.endItem(allRight):
+  // the answers in between are saved together and the item pays XP once (game-core.js itemXp).
+  // Outside an item, one answer is one item (a pratimai question).
+  let batch = null;
+  function commit(r, before) {
     store.save(r.state, ["game", "mistakes2", "reviews"]);
     if (r.xp) floatXp(r.xp); else render();
     badge();
     const after = GC.level(r.state.game.xp).n;
     if (after > before) setTimeout(() => toast(`Lygis ${after}!`), 400);
+  }
+  function answer(id, ok, given, opts = {}) {
+    if (batch) { batch.push({ id, ok, given, xp: opts.xp }); return { xp: 0, graduated: false, isNew: false, wasDue: false, batched: true }; }
+    const st = store.read(), before = GC.level(st.game.xp).n;
+    const r = GC.applyAnswer(st, id, ok, { given, today: GC.day(), now: Date.now(), xp: opts.xp });
+    commit(r, before);
     return { xp: r.xp, graduated: r.graduated, isNew: r.isNew, wasDue: r.wasDue };
+  }
+  function beginItem() { batch = []; }
+  function endItem(allRight = true) {
+    const list = batch; batch = null;
+    if (!list || !list.length) return { xp: 0, graduated: [] };
+    const st = store.read(), before = GC.level(st.game.xp).n;
+    const r = GC.applyItem(st, list, { today: GC.day(), now: Date.now(), allRight: allRight !== false });
+    commit(r, before);
+    return { xp: r.xp, graduated: r.graduated };
   }
 
   // every live item id per topic, from whatever data files this page loaded
@@ -99,7 +117,7 @@ window.ltPlural = (n, f) => { n = Math.abs(Math.floor(n)) || 0; const a = n % 10
   window.Game = {
     core: GC, store,
     read: () => store.read(),
-    answer,
+    answer, beginItem, endItem,
     finishSet() {
       const st = store.read(), g = GC.finishSet(st.game, GC.day());
       if (g.days.length !== st.game.days.length) { store.save({ game: g }, ["game"]); render(); }
@@ -123,14 +141,16 @@ window.ltPlural = (n, f) => { n = Math.abs(Math.floor(n)) || 0; const a = n % 10
     saveRun: run => ss ? GC.saveRun(ss, { day: GC.day(), ...run }) : false,
     loadRun: () => ss ? GC.loadRun(ss, GC.day()) : null,
     clearRun: () => ss && GC.clearRun(ss),
-    // open rašyba + skyryba mistakes, dead ids pruned the same way klaidos does (shell.js badge)
+    // open rašyba + skyryba + pratimai mistakes (the same lists the daily set pulls), dead ids pruned the
+    // same way klaidos does (shell.js badge)
     mistakeCount() {
       try {
         // a topic whose data file isn't on this page is counted unpruned
         const m = store.read().mistakes2;
         const r = typeof loadMistakes === "function" ? Object.keys(loadMistakes()).length : GC.openCount(m, "r");
         const s = typeof skLoadMistakes === "function" ? Object.keys(skLoadMistakes()).length : GC.openCount(m, "s");
-        return r + s;
+        const p = typeof prLoad === "function" ? Object.keys(prLoad()).length : GC.openCount(m, "p");
+        return r + s + p;
       } catch { return 0; }
     },
     render

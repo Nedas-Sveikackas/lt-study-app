@@ -14,11 +14,11 @@ const produced = [
   [['shell.js'], ['shell', 'smain', 'sbar', 'shead', 'slogo', 'srail', 'sgrp', 'sgbtn', 'schev', 'sgl', 'sl', 'sdim', 'tbar', 'sburger', 'sback', 'crumb', 'sset', 'sprof', 'data-set', 'authSlot', 'tabbar', 'on', 'open', 'rail', 'fly', 'set-', 'inert']],
   [['game.js'], ['gstat', 'gstreak', 'off', 'glvl', 'gbar', '--w', 'gfloat', 'gtoast', 'gbump', 'vh']],
   [['hyphen.js'], ['bw', 'bw-mark', 'cut']],
-  [['motion.js'], ['data-reveal', 'in', 'done', 'data-count', 'rsum', 'score', 'big', 'ring', 'arc', 'burst']],
+  [['motion.js'], ['ind', 'ready', 'sentence']],
   [['data.js'], ['mistake', 'w', 'more', 'r', 'full', 'body', 'exp']],
   [['rasyba.html', 'skyryba.html', 'round.js'], ['progress', 'sentence', 'fixing', 'actions', 'check', 'next', 'result', 'title', 'sub', 'modeLink', 'ok', 'bad', 'kept', 'miss', 'score', 'allok', 'hint', 'rsum', 'good', 'mid', 'low', 'ractions', 'fixRound', 'newRound', 'fixbtn', 'fixAgain', 'empty', 'qmark', 'tip']],
   [['skyryba.html', 'skyryba-data.js'], ['gap', 'data-g', 'data-m', 'set', 'locked', 'picker', 'data-mark', 'cur']],
-  [['test.html'], ['app', 'choice', 'data-t', 'bar', 'dots', 'dot', 'timer', 'low', 'tag', 'prev', 'next', 'finish', 'toResults', 'review', 'score', 'big', 'redo', 'danger', 'again', 'sres']],
+  [['test.html'], ['app', 'choice', 'data-t', 'bar', 'dots', 'dot', 'timer', 'low', 'tag', 'prev', 'next', 'finish', 'toResults', 'review', 'score', 'big', 'redo', 'again', 'sres', 'hist', 'best']],
   [['pratimai.html'], ['tabs', 'tab', 'card', 'progress', 'q', 'slot', 'opt', 'data-i', 'legend', 'after', 'rule', 'next', 'rsum', 'fixAll', 'again', 'kbd']],
   [['klaidos.html'], ['content', 'tab', 'data-t', 'btn', 'primary', 'cols', 'cat-line', 'bar', 'pages', 'pg', 'pager', 'data-pg', 'data-d', 'word', 'fixed', 'clear', 'clearFixed']],
   [['nuotrauka.html'], ['drop', 'over', 'file', 'pick', 'preview', 'check', 'other', 'status', 'quiet', 'out', 'skel', 'fix', 'none']],
@@ -30,9 +30,9 @@ const produced = [
 
 // classes that carry a look: must be styled somewhere (theme.css or any page <style>)
 const styled = ['shell', 'smain', 'sbar', 'shead', 'slogo', 'srail', 'sgrp', 'sgbtn', 'schev', 'sgl', 'sdim', 'tbar', 'sburger', 'sback', 'crumb', 'sset', 'sprof', 'tabbar', 'rail', 'fly',
-  'gstat', 'gstreak', 'glvl', 'gbar', 'gfloat', 'gtoast', 'gbump', 'vh', 'bw', 'bw-mark', 'cut', 'ring', 'arc', 'burst',
+  'gstat', 'gstreak', 'glvl', 'gbar', 'gfloat', 'gtoast', 'gbump', 'vh', 'bw', 'bw-mark', 'cut',
   'mistake', 'more', 'full', 'exp', 'progress', 'sentence', 'fixing', 'kept', 'miss', 'score', 'allok', 'hint', 'rsum', 'ractions', 'fixbtn', 'qmark', 'tip',
-  'gap', 'locked', 'picker', 'cur', 'choice', 'dots', 'dot', 'timer', 'tag', 'danger', 'sres', 'tab', 'slot', 'opt', 'legend', 'rule',
+  'gap', 'locked', 'picker', 'cur', 'choice', 'dots', 'dot', 'timer', 'tag', 'sres', 'tab', 'slot', 'opt', 'legend', 'rule',
   'primary', 'secondary', 'cols', 'cat-line', 'pager', 'word', 'fixed', 'drop', 'over', 'skel', 'fix', 'none', 'lmsg', 'set-big', 'set-calm'];
 
 const missing = [];

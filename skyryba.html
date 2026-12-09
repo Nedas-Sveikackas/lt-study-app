@@ -3,13 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Skyrybos treniruoklis</title>
-<link rel="stylesheet" href="theme.css?v=38">
-<link rel="stylesheet" href="css/pages-c.css?v=2">
-<script src="head.js?v=1"></script>
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#121214">
+<title>Skyryba – Žiniuonis</title>
+<link rel="stylesheet" href="theme.css?v=44">
+<link rel="stylesheet" href="css/looks.css?v=15">
+<link rel="stylesheet" href="css/pages-c.css?v=7">
+<script src="head.js?v=7"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;700&display=swap">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23eba3b8%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-family=%27Arial%27 font-weight=%27bold%27 font-size=%2738%27 fill=%27%231a1014%27 text-anchor=%27middle%27%3E%C4%84%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;700&family=Newsreader:opsz,wght@6..72,500&family=Playfair+Display+SC:wght@700&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ccircle%20cx='50'%20cy='50'%20r='47'%20fill='%23ffe01b'%20stroke='%23231e15'%20stroke-width='5'/%3E%3Cg%20stroke='%23231e15'%20stroke-width='5'%20stroke-linejoin='round'%20stroke-linecap='round'%3E%3Cpath%20d='M22%2070%20C31%2067%2042%2068%2050%2073%20C58%2068%2069%2067%2078%2070'%20fill='none'/%3E%3Cpath%20d='M50%2037%20C42%2032%2031%2031%2024%2034%20V67%20C31%2064%2042%2065%2050%2070%20Z%20M50%2037%20C58%2032%2069%2031%2076%2034%20V67%20C69%2064%2058%2065%2050%2070%20Z'%20fill='%23fff'/%3E%3C/g%3E%3C/svg%3E">
 </head>
 <body>
 <main class="ex">
@@ -26,12 +29,12 @@
     </div>
   </div>
 </main>
-<script src="shell.js?v=24"></script>
-<script src="game-core.js?v=1"></script>
-<script src="game.js?v=3"></script>
-<script src="data.js?v=3"></script>
+<script src="shell.js?v=29"></script>
+<script src="game-core.js?v=2"></script>
+<script src="game.js?v=4"></script>
+<script src="data.js?v=4"></script>
 <script src="skyryba-data.js?v=4"></script>
-<script src="round.js?v=12"></script>
+<script src="round.js?v=13"></script>
 <script src="daily.js?v=1"></script>
 <script>
 const MISTAKE_MODE = new URLSearchParams(location.search).has("klaidos");
@@ -67,7 +70,8 @@ function load(i, fix = null) {
       if (bad) return esc(w) + (m === "–" ? ` <span class="kept miss">–</span> ` : `<span class="kept miss">${esc(m || "_")}</span> `);
       return esc(w) + (m === "–" ? ` <span class="kept">–</span> ` : m ? `<span class="kept">${esc(m)}</span> ` : " ");
     }
-    return `${esc(w)}<button class="gap" data-g="${g}" data-m=""></button>`;
+    // data-probe-skip: the gap is a space wide on purpose, its 44px tap box is the ::after (theme.css), which the size probe cannot see
+    return `${esc(w)}<button class="gap" data-g="${g}" data-m="" data-probe-skip></button>`;
   }).join("");
   document.getElementById("result").innerHTML = "";
   hidePicker();
@@ -76,7 +80,7 @@ function load(i, fix = null) {
 
 function setMark(b, mark) {
   b.dataset.m = mark; b.textContent = mark;
-  b.className = "gap" + (mark ? " set" : "");
+  b.className = "gap" + (mark ? " set" : "") + (mark === "–" ? " dash" : "");
 }
 document.getElementById("sentence").addEventListener("click", e => {
   const b = e.target.closest(".gap"); if (!b || checked) return;
@@ -98,7 +102,8 @@ function showPicker(b) {
   document.body.appendChild(picker);
   const r = b.getBoundingClientRect(), half = picker.offsetWidth / 2;
   picker.style.left = (Math.min(Math.max(r.left + r.width / 2, half + 8), innerWidth - half - 8) + scrollX) + "px";
-  picker.style.top = (r.top + scrollY - 10) + "px";
+  // the gap is a thin line on the baseline: sit the picker above the text of that line
+  picker.style.top = (r.bottom - parseFloat(getComputedStyle(b).fontSize) * 1.1 + scrollY - 8) + "px";
   picker.addEventListener("click", e => {
     const c = e.target.closest("button"); if (!c) return;
     setMark(b, c.dataset.mark);
@@ -136,10 +141,14 @@ function check() {
   const addPair = (g, m) => { const p = sent.gaps[g].pair; if (p) (pairVals[p] = pairVals[p] || new Set()).add(m); };
   document.querySelectorAll(".sentence .gap").forEach(b => addPair(+b.dataset.g, b.dataset.m));
   if (fixing) sent.gaps.forEach((_, g) => { if (!fixing.keys.includes(g)) addPair(g, fixing.given[g] ?? ""); });
+  window.Game?.beginItem();   // the sentence pays XP once, not per gap
   document.querySelectorAll(".sentence .gap").forEach(b => {
     const g = +b.dataset.g, gap = sent.gaps[g], val = b.dataset.m;
     const ok = gap.ans.includes(val) && !(gap.pair && pairVals[gap.pair].size > 1);
-    b.className = "gap " + (ok ? (val ? "ok" : "") : (val ? "bad" : "miss"));
+    // wrong: show the right mark in red; an extra mark where none belongs stays, struck through
+    const show = ok ? val : (gap.ans.find(x => x) ?? "") || val;
+    b.textContent = show;
+    b.className = "gap " + (ok ? (val ? "ok" : "") : (val ? "bad" : "miss")) + (!ok && val && !gap.ans.some(x => x) ? " extra" : "") + (show === "–" ? " dash" : "");
     // Only remember gaps that matter: a mark was expected, or a wrong mark was added
     if (!gap.def || !ok || (current + ":" + g) in skLoadMistakes()) skRecord(current, g, ok, val);
     seen[g] = val;
@@ -147,6 +156,7 @@ function check() {
     if (!ok) wrong.push({ g, gap, val });
     else if (!gap.def) correct.push({ g, gap, val });
   });
+  window.Game?.endItem(!wrong.length);
   document.getElementById("check").style.display = "none";
   const a = sent.words;
   // Your mistake → the right answer + rule, shown right after checking so you learn from it
@@ -253,7 +263,7 @@ else {
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="auth-config.js"></script><script defer src="auth.js?v=7"></script>
 <script src="hyphen.js?v=2"></script>
-<script src="dev.js?v=2"></script>
-<script src="motion.js?v=11"></script>
+<script src="dev.js?v=3"></script>
+<script src="motion.js?v=12"></script>
 </body>
 </html>

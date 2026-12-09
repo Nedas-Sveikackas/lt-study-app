@@ -3,13 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#121214">
 <title>Mano klaidos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;700&display=swap">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23eba3b8%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-family=%27Arial%27 font-weight=%27bold%27 font-size=%2738%27 fill=%27%231a1014%27 text-anchor=%27middle%27%3E%C4%84%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="theme.css?v=38">
-<link rel="stylesheet" href="css/pages-b.css?v=1">
-<script src="head.js?v=1"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;700&family=Newsreader:opsz,wght@6..72,500&family=Playfair+Display+SC:wght@700&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ccircle%20cx='50'%20cy='50'%20r='47'%20fill='%23ffe01b'%20stroke='%23231e15'%20stroke-width='5'/%3E%3Cg%20stroke='%23231e15'%20stroke-width='5'%20stroke-linejoin='round'%20stroke-linecap='round'%3E%3Cpath%20d='M22%2070%20C31%2067%2042%2068%2050%2073%20C58%2068%2069%2067%2078%2070'%20fill='none'/%3E%3Cpath%20d='M50%2037%20C42%2032%2031%2031%2024%2034%20V67%20C31%2064%2042%2065%2050%2070%20Z%20M50%2037%20C58%2032%2069%2031%2076%2034%20V67%20C69%2064%2058%2065%2050%2070%20Z'%20fill='%23fff'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="theme.css?v=44">
+<link rel="stylesheet" href="css/looks.css?v=15">
+<link rel="stylesheet" href="css/pages-b.css?v=5">
+<script src="head.js?v=7"></script>
 </head>
 <body>
 <main class="klaidos">
@@ -17,10 +20,10 @@
   <h1>Klaidos</h1>
   <div id="content"></div>
 </main>
-<script src="game-core.js?v=1"></script>
-<script src="shell.js?v=25"></script>
-<script src="game.js?v=3"></script>
-<script src="data.js?v=3"></script>
+<script src="game-core.js?v=2"></script>
+<script src="shell.js?v=29"></script>
+<script src="game.js?v=4"></script>
+<script src="data.js?v=4"></script>
 <script src="skyryba-data.js?v=4"></script>
 <script>
 const P = window.ltPlural || ((n, f) => f[2]);
@@ -31,7 +34,7 @@ function left(pref, id) {
     const e = window.Game?.read().mistakes2[pref + ":" + id];
     if (!e) return "";
     const n = 2 - e.rightDays.filter(d => !e.wrongDay || d > e.wrongDay).length;
-    return n === 1 ? ` · <i>liko 1 diena</i>` : "";
+    return n === 1 ? `<span class="left">liko 1 diena</span>` : "";
   } catch { return ""; }
 }
 // two-step delete: first press arms the button ("Tikrai?") for 3 s, a second press inside that time deletes
@@ -57,7 +60,7 @@ const SECTIONS = {
         out.push({
           id, pref: "r", wrong: m[id].wrong, fixed: m[id].fixed, cat: p.cat, catName: CATS[p.cat]?.name, catHint: CATS[p.cat]?.hint, rule: p.rule, full: fullRule(p.cat),
           right: p.word ? p.ans : wordAround(parts, k, p.ans.split("/")[0]),
-          yours: p.word ? (m[id].last || "—") : wordAround(parts, k, m[id].last && m[id].last !== "—" ? m[id].last : "_")
+          yours: p.word ? (m[id].last && m[id].last !== "—" ? m[id].last : EMPTY_ANS) : wordAround(parts, k, m[id].last && m[id].last !== "—" ? m[id].last : "_")
         });
       }
       return out;
@@ -173,7 +176,7 @@ render();
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="auth-config.js"></script><script defer src="auth.js?v=7"></script>
 <script src="hyphen.js?v=2"></script>
-<script src="dev.js?v=2"></script>
-<script src="motion.js?v=11"></script>
+<script src="dev.js?v=3"></script>
+<script src="motion.js?v=12"></script>
 </body>
 </html>

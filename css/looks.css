@@ -1,0 +1,136 @@
+/* Naktis (picked 2026-12-08): the app's look, on top of theme.css. head.js puts html.look-naktis on every page.
+   His pick from Pinterest templates: "Dark + soft colour cards" (ref: dark app, flat lilac / lime / coral cards,
+   grotesk type, no glow). Flat fills only: no gradients, no blur, no shadows. */
+
+html.look-naktis {
+  color-scheme: dark;
+  --bg:#121214; --card:#1d1d21; --sel:#26262b; --line:#2c2c32;
+  --ink:#f4f3ef; --muted:#9b9aa3;
+  --accent:#d3f27a; --accent-hover:#c6e86a; --accent-ink:#121214; --accent-edge:#d3f27a;
+  --lilac:#b8a6f7; --coral:#f2876f; --on-tint:#121214;
+  --ok:#8fd9a8; --bad:#f2876f;
+  --dark:#f4f3ef; --dark-ink:#121214; --dark-muted:#3b3a44;
+  --cream:#1d1d21; --src:#b9b8c0; --field:#55545e;
+  --knob:#f4f3ef; --seal-ink:#121214; --seal-page:#f4f3ef;
+  --r-lg:28px;
+}
+html.look-naktis body { background:var(--bg); color:var(--ink); }
+
+/* home: one lilac card for today, then a grid of topic cards */
+html.look-naktis .home { padding-top:20px; }
+html.look-naktis .today { position:relative; padding:24px; border-radius:var(--r-lg); background:var(--lilac); color:var(--on-tint); }
+html.look-naktis .home .big { font-family:var(--font); font-weight:600; font-size:clamp(34px, 9vw, 48px); letter-spacing:-.035em; line-height:1; color:var(--on-tint); margin:0 0 10px; }
+html.look-naktis .home .big mark { background:none; padding:0; color:inherit; }
+html.look-naktis .home .meta { color:#3b3361; font-size:14px; }
+html.look-naktis .today .btn.primary.go { background:var(--bg); border-color:var(--bg); color:var(--ink); }
+@media (hover:hover) and (pointer:fine) { html.look-naktis .today .btn.primary.go:hover { background:#26262b; border-color:#26262b; } }
+
+html.look-naktis .topics { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; border-top:0; }
+html.look-naktis .topics li { display:flex; border:0; }
+html.look-naktis .topics li > a { flex:1; }
+html.look-naktis .topics a { position:relative; display:flex; flex-direction:column; align-items:flex-start; justify-content:space-between; gap:18px; min-height:128px; padding:18px 40px 18px 18px; border:0; border-radius:22px; background:var(--card); color:var(--ink); font-size:17px; font-weight:600; letter-spacing:-.01em; }
+html.look-naktis .topics a::after { content:"→"; position:absolute; right:18px; top:16px; font-weight:400; color:var(--muted); transition:transform 200ms var(--ease-out); }
+html.look-naktis .topics a span { order:2; margin:0; align-self:flex-start; font-size:28px; font-weight:600; letter-spacing:-.03em; color:var(--ink); font-variant-numeric:tabular-nums; }
+html.look-naktis .topics a span.due { font-size:13px; padding:4px 10px; border-radius:var(--pill); background:var(--accent); color:var(--accent-ink); }
+html.look-naktis .topics a[data-k="rasyba"] { background:var(--accent); color:var(--on-tint); }
+html.look-naktis .topics a[data-k="skyryba"] { background:var(--coral); color:var(--on-tint); }
+html.look-naktis .topics a[data-k="rasyba"] span, html.look-naktis .topics a[data-k="skyryba"] span,
+html.look-naktis .topics a[data-k="rasyba"]::after, html.look-naktis .topics a[data-k="skyryba"]::after { color:var(--on-tint); }
+html.look-naktis .topics a[data-k="rasyba"] span.due, html.look-naktis .topics a[data-k="skyryba"] span.due { background:var(--bg); color:var(--ink); }
+@media (hover:hover) and (pointer:fine) {
+  html.look-naktis .topics a:hover::after { transform:translateX(3px); }
+  html.look-naktis .topics a:not([data-k="rasyba"]):not([data-k="skyryba"]):hover { background:var(--sel); }
+}
+
+/* bars */
+html.look-naktis .tbar { background:var(--bg); border-color:var(--line); }
+html.look-naktis .sbar > a.on::after, html.look-naktis .sgbtn.on::after { background:var(--accent); }
+html.look-naktis .tabbar { background:var(--bg); border-color:var(--line); }
+html.look-naktis .tabbar a.on svg { background:var(--accent); color:var(--accent-ink); }
+
+/* buttons, tabs, inputs */
+html.look-naktis .btn { border-color:var(--line); color:var(--ink); }
+html.look-naktis .btn.primary, html.look-naktis .primary { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+html.look-naktis .tab { background:var(--card); border-color:var(--card); }
+html.look-naktis .tab.on, html.look-naktis .dot.on { background:var(--ink); border-color:var(--ink); color:var(--bg); }
+
+/* exercise: sentence on a card, thick lime progress */
+html.look-naktis .progress::after { height:6px; border-radius:var(--pill); background:var(--card); }
+html.look-naktis .progress i { height:6px; border-radius:var(--pill); background:var(--accent); }
+html.look-naktis .ex .sentence, html.look-naktis #app .sentence { font-size:clamp(21px, 5.6vw, 24px); font-weight:500; line-height:1.75; }
+
+/* ---------- 2026-12-08 Naktis desktop: sidebar + bento home (his pick "Sidebar + bento grid") ---------- */
+.home .stat { display:none; }
+html.look-naktis .home .stat { display:flex; flex-direction:column; gap:6px; padding:20px; border-radius:22px; background:var(--card); }
+html.look-naktis .stat p { margin:0; color:var(--muted); font-size:14px; font-weight:600; }
+html.look-naktis .stat > b { font-size:44px; font-weight:700; letter-spacing:-.03em; line-height:1; margin-top:auto; font-variant-numeric:tabular-nums; }
+html.look-naktis .stat small { color:var(--muted); font-size:13px; }
+html.look-naktis .st-streak > b { color:var(--accent); }
+html.look-naktis .st-week ol { display:flex; justify-content:space-between; gap:4px; margin:auto 0 0; padding:0; list-style:none; }
+html.look-naktis .st-week li { display:flex; flex-direction:column; align-items:center; gap:6px; color:var(--muted); font-size:12px; font-weight:600; }
+html.look-naktis .st-week li span { width:22px; height:44px; border-radius:8px; background:#3a3a42; }
+html.look-naktis .st-week li.on span { background:var(--accent); }
+html.look-naktis .st-week li.now { color:var(--ink); }
+html.look-naktis .st-week li.now span { outline:1.5px solid var(--ink); outline-offset:2px; }
+html.look-naktis .st-week li.later span { opacity:.6; }
+html.look-naktis .st-level { flex-direction:row !important; align-items:center; flex-wrap:wrap; gap:8px 16px !important; }
+html.look-naktis .st-level p { color:var(--ink); font-size:15px; }
+html.look-naktis .st-level p b { color:var(--accent); }
+html.look-naktis .stbar { flex:1; min-width:120px; height:8px; border-radius:99px; background:var(--sel); overflow:hidden; }
+html.look-naktis .stbar i { display:block; height:100%; background:var(--accent); border-radius:99px; }
+
+/* phone: stats sit as a 2x2 under the today card, level row after the topics */
+html.look-naktis .home { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+html.look-naktis .home > .today, html.look-naktis .home > .topics, html.look-naktis .home > .st-week, html.look-naktis .home > .st-level { grid-column:1 / -1; }
+html.look-naktis .home > .topics { margin:0; }
+html.look-naktis .home .stat { min-height:128px; }
+html.look-naktis .home .st-level { min-height:0; }
+
+@media (min-width:901px) {
+  /* sidebar: the top bar turns into a fixed column on the left */
+  html.look-naktis .smain { padding-left:240px; }
+  html.look-naktis .tbar { position:fixed; top:0; left:0; bottom:0; width:240px; border-bottom:0; border-right:1px solid var(--line); overflow-y:auto; }
+  html.look-naktis .rail { flex-direction:column; align-items:stretch; gap:4px; height:100%; min-height:0; max-width:none; padding:24px 14px 20px; }
+  html.look-naktis .shead { margin:0 0 24px 6px; }
+  html.look-naktis .sbar { flex:none; flex-direction:column; align-items:stretch; gap:2px; }
+  html.look-naktis .sbar a, html.look-naktis .sgbtn { width:100%; justify-content:flex-start; padding:0 14px; border-radius:12px; color:var(--muted); font-weight:600; }
+  html.look-naktis .sbar > a.on, html.look-naktis .sgbtn.on { background:var(--card); color:var(--ink); }
+  html.look-naktis .sbar > a.on::after, html.look-naktis .sgbtn.on::after { content:none; }
+  html.look-naktis .sbar a > b { margin-left:auto; }
+  /* Pratimai: always open in the sidebar, a nested list instead of a dropdown */
+  html.look-naktis .sgbtn { pointer-events:none; }
+  html.look-naktis .sgbtn.on { background:none; }
+  html.look-naktis .schev { display:none; }
+  html.look-naktis .sgl { position:static; opacity:1; visibility:visible; transform:none; min-width:0; padding:0 0 6px 12px; border:0; background:none; }
+  html.look-naktis .sgl a { min-height:40px; font-size:14px; }
+  html.look-naktis .sgl a.on { background:var(--card); color:var(--ink); }
+  html.look-naktis .srail { flex-direction:column; align-items:stretch; gap:10px; margin:auto 0 0; }
+  html.look-naktis .srail .gstat { justify-content:space-between; padding:0 6px; }
+  html.look-naktis .sgo { width:100%; }
+  html.look-naktis .sset > div { right:auto; left:0; top:auto; bottom:calc(100% + 6px); }
+  /* bento: today big on the left, stats on the right, topics under, level strip at the bottom */
+  html.look-naktis .home { max-width:1120px; padding:32px 32px 48px; grid-template-columns:repeat(4, 1fr); grid-auto-flow:dense; gap:14px; }
+  html.look-naktis .home > .today { grid-column:1 / 3; grid-row:1 / 3; display:flex; flex-direction:column; justify-content:flex-end; min-height:300px; padding:32px; }
+  html.look-naktis .home > .today .big { font-size:clamp(44px, 4.4vw, 64px); }
+  html.look-naktis .home > .today .go { align-self:flex-start; }
+  html.look-naktis .home > .st-streak { grid-column:3 / 5; grid-row:1; }
+  html.look-naktis .home > .st-week { grid-column:3 / 5; grid-row:2; }
+  html.look-naktis .home > .topics { grid-column:1 / -1; grid-template-columns:repeat(3, 1fr); gap:14px; }
+  html.look-naktis .home > .topics li:last-child { grid-column:auto; }
+  html.look-naktis .home > .topics a { min-height:150px; }
+  html.look-naktis .home > .st-level { grid-column:1 / -1; padding:18px 24px; }
+  /* other pages: a little room from the sidebar */
+  html.look-naktis main:not(.home) { padding-left:32px; padding-right:32px; }
+}
+html.look-naktis h1, html.look-naktis h2 { font-family:var(--font); font-weight:700; letter-spacing:-.03em; }
+@media (min-width:901px) {
+  html.look-naktis .slogo em { display:inline; }
+  html.look-naktis main:not(.home) { padding-top:40px; }
+  html.look-naktis body:has(main.home) .sgo { display:none; }
+}
+html.look-naktis .home .big .cd { font-weight:700; font-size:1.6em; letter-spacing:-.045em; line-height:.95; font-variant-numeric:tabular-nums; }
+html.look-naktis .home .big:has(.cd) { margin-bottom:22px; }
+@media (max-width:900px) { html.look-naktis .home .st-streak { grid-column:1 / -1; } }
+/* login page: dark button on the hero reads as a light pill with dark text */
+html.look-naktis .cta .btn.dark { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+html.look-naktis .login { align-self:stretch; }

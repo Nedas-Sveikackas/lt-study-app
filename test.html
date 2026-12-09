@@ -3,22 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#121214">
 <title>Testas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;700&display=swap">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23eba3b8%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-family=%27Arial%27 font-weight=%27bold%27 font-size=%2738%27 fill=%27%231a1014%27 text-anchor=%27middle%27%3E%C4%84%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="theme.css?v=38">
-<link rel="stylesheet" href="css/pages-b.css?v=1">
-<script src="head.js?v=1"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;700&family=Newsreader:opsz,wght@6..72,500&family=Playfair+Display+SC:wght@700&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ccircle%20cx='50'%20cy='50'%20r='47'%20fill='%23ffe01b'%20stroke='%23231e15'%20stroke-width='5'/%3E%3Cg%20stroke='%23231e15'%20stroke-width='5'%20stroke-linejoin='round'%20stroke-linecap='round'%3E%3Cpath%20d='M22%2070%20C31%2067%2042%2068%2050%2073%20C58%2068%2069%2067%2078%2070'%20fill='none'/%3E%3Cpath%20d='M50%2037%20C42%2032%2031%2031%2024%2034%20V67%20C31%2064%2042%2065%2050%2070%20Z%20M50%2037%20C58%2032%2069%2031%2076%2034%20V67%20C69%2064%2058%2065%2050%2070%20Z'%20fill='%23fff'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="theme.css?v=44">
+<link rel="stylesheet" href="css/looks.css?v=15">
+<link rel="stylesheet" href="css/pages-b.css?v=5">
+<script src="head.js?v=7"></script>
 </head>
 <body>
 <main id="app"></main>
-<script src="game-core.js?v=1"></script>
-<script src="shell.js?v=25"></script>
-<script src="game.js?v=3"></script>
-<script src="data.js?v=3"></script>
+<script src="game-core.js?v=2"></script>
+<script src="shell.js?v=29"></script>
+<script src="game.js?v=4"></script>
+<script src="data.js?v=4"></script>
 <script src="skyryba-data.js?v=4"></script>
 <script>
+const hist = last => !last || !last.length ? "" : `<div class="hist" aria-hidden="true">${last.map((t, k) => `<i class="${k === last.length - 1 ? "now" : ""}" style="height:${Math.max(6, Math.round(t.score / t.max * 100))}%"></i>`).join("")}</div>`;
 const COUNT = 10, MINUTES = 15;
 const MARKS = ["", ",", "–", ":"];
 const app = document.getElementById("app");
@@ -151,7 +155,7 @@ function renderS(it, ans) {
       return esc(w) + (a === "–" ? " – " : a ? a + " " : " ");
     }
     const m = ans[g] || "";
-    return `${esc(w)}<button class="gap ${m ? "set" : ""}" data-g="${g}" data-m="${m}">${m}</button>`;
+    return `${esc(w)}<button class="gap${m ? " set" : ""}${m === "–" ? " dash" : ""}" data-g="${g}" data-m="${m}" data-probe-skip>${m}</button>`; // tap box = ::after, see skyryba.html
   }).join("");
 }
 function wireSentence(it, ans) {
@@ -183,7 +187,7 @@ function markDot() {
   save();
 }
 function setMark(b, mark, ans) {
-  b.dataset.m = mark; b.textContent = mark; b.className = "gap" + (mark ? " set" : "");
+  b.dataset.m = mark; b.textContent = mark; b.className = "gap" + (mark ? " set" : "") + (mark === "–" ? " dash" : "");
   ans[b.dataset.g] = mark; markDot();
 }
 
@@ -199,7 +203,8 @@ function showPicker(b, ans) {
   document.body.appendChild(picker);
   const r = b.getBoundingClientRect(), half = picker.offsetWidth / 2;
   picker.style.left = (Math.min(Math.max(r.left + r.width / 2, half + 8), innerWidth - half - 8) + scrollX) + "px";
-  picker.style.top = (r.top + scrollY - 10) + "px";
+  // the gap is a thin line on the baseline: sit the picker above the text of that line
+  picker.style.top = (r.bottom - parseFloat(getComputedStyle(b).fontSize) * 1.1 + scrollY - 8) + "px";
   picker.addEventListener("click", e => { const c = e.target.closest("button"); if (!c) return; setMark(b, c.dataset.mark, ans); hidePicker(); });
 }
 document.addEventListener("mouseover", e => {
@@ -217,6 +222,7 @@ function grade(it, ans, redo) {
   const touched = Object.values(ans).some(v => v);
   // Skipped sentences don't touch saved mistakes; in a redo only new mistakes are saved
   const save = ok => touched && !(redo && ok);
+  window.Game?.beginItem();   // one sentence pays XP once, not per blank
   if (it.type === "r") {
     const parts = parse(SENTENCES[it.i]);
     parts.forEach((p, k) => {
@@ -227,7 +233,7 @@ function grade(it, ans, redo) {
       else out.mistakes.push({
         key: k, rule: p.rule, full: fullRule(p.cat),
         right: p.word ? p.ans : wordAround(parts, k, p.ans.split("/")[0]),
-        yours: p.word ? (val || "—") : wordAround(parts, k, val || "_")
+        yours: p.word ? (val || EMPTY_ANS) : wordAround(parts, k, val || "_")
       });
       if (save(ok) && (val || !redo)) recordAnswer(it.i, k, ok, val || "—");
       else if (ok && redo && val) window.gameAward?.("rasyba", it.i + ":" + k, true); // fixing a test mistake still earns XP
@@ -250,6 +256,7 @@ function grade(it, ans, redo) {
       else if (ok && redo && !gap.def) window.gameAward?.("skyryba", it.i + ":" + g, true);
     });
   }
+  window.Game?.endItem(!out.mistakes.length);
   return out;
 }
 
@@ -285,15 +292,16 @@ function finish(timeUp, sure) {
 function askFinish(empty) {
   const box = document.getElementById("ask");
   if (!box) return finish(false, true);
+  // one pink button on screen: the Atgal / Kitas / Baigti row hides while the question is open
+  const nav = box.previousElementSibling;
+  if (nav) nav.style.display = "none";
   box.hidden = false;
   box.innerHTML = `<p>Neatsakyta: ${empty} ${(window.ltPlural || ((k, f) => f[2]))(empty, ["sakinys", "sakiniai", "sakinių"])}.</p>
     <button class="btn primary" id="finishYes">Baigti</button><button class="btn secondary" id="finishNo">Atgal</button>`;
   document.getElementById("finishYes").onclick = () => finish(false, true);
-  document.getElementById("finishNo").onclick = () => { box.hidden = true; box.innerHTML = ""; document.getElementById("finish")?.focus(); };
+  document.getElementById("finishNo").onclick = () => { box.hidden = true; box.innerHTML = ""; if (nav) nav.style.display = ""; document.getElementById("finish")?.focus(); };
   document.getElementById("finishYes").focus({ preventScroll: true });
 }
-// last 10 tests as small bars (height = score %), the newest one pink
-const hist = last => !last || !last.length ? "" : `<div class="hist" aria-hidden="true">${last.map((t, k) => `<i class="${k === last.length - 1 ? "now" : ""}" style="height:${Math.max(6, Math.round(t.score / t.max * 100))}%"></i>`).join("")}</div>`;
 
 const mistakeHtml = r => `
   <div class="sres">
@@ -307,14 +315,12 @@ function renderResults(res) {
     <a class="back" href="app.html">Pradžia</a>
     <h1>${res.redo ? "Taisymas" : "Rezultatas"}</h1>
     ${res.timeUp ? `<p class="sub">Laikas baigėsi.</p>` : ""}
-    <div class="card score ${res.pct >= 85 ? "good" : res.pct >= 60 ? "mid" : "low"}">
+    <div class="card score">
       <div class="big">${res.points} / ${res.max}</div>
-      <div class="pct">${res.pct}% teisingai</div>
-      <div class="meta">${res.nMist} ${plural(res.nMist)}${res.used !== null ? `, laikas ${fmt(res.used)}` : ""}</div>
-      ${!res.redo && res.best ? `<div class="best">Geriausias: <b>${res.best.score} / ${res.best.max}</b></div>${hist(res.last)}` : ""}
+      ${!res.redo && res.best ? `<div class="best">Geriausias ${res.best.score} / ${res.best.max}</div>${hist(res.last)}` : ""}
     </div>
     <div class="row">
-      ${res.nMist ? `<button class="btn danger" id="redo">${state.redo && state.parent === res ? "Tęsti taisymą" : "Taisyti"} (${res.nMist})</button>` : ""}
+      ${res.nMist ? `<button class="btn secondary" id="redo">${state.redo && state.parent === res ? "Tęsti taisymą" : "Taisyti"} (${res.nMist})</button>` : ""}
       <button class="btn primary" id="again">Naujas testas</button>
     </div>
     ${res.nMist ? `<h2>Klaidos</h2>` : `<p class="allok" style="margin-top:20px">Be klaidų</p>`}
@@ -341,7 +347,7 @@ resume() || startScreen();
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="auth-config.js"></script><script defer src="auth.js?v=7"></script>
 <script src="hyphen.js?v=2"></script>
-<script src="dev.js?v=2"></script>
-<script src="motion.js?v=11"></script>
+<script src="dev.js?v=3"></script>
+<script src="motion.js?v=12"></script>
 </body>
 </html>

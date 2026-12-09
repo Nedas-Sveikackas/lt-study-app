@@ -295,10 +295,21 @@
   }
 
   // ---------- one answer ----------
-  // -> { state, xp, graduated, isNew, wasDue }. opts: { given, today, now, xp:false for items that never pay }
-  function applyAnswer(state, id, ok, opts = {}) {
-    const st = normalize(state), today = isDay(opts.today) ? opts.today : day(), now = int(opts.now) || Date.now();
-    if (typeof id !== "string" || !ID_RE.test(id)) return { state: st, xp: 0, graduated: false, isNew: false, wasDue: false };
+  // XP is paid per item (a sentence, a question), never per blank:
+  //   +15 a mistake graduated, else when every answer was right: +10 a new item on the first try, +5 a due review, else 0.
+  // results: [{ ok, isNew, wasDue, graduated, pays }] (pays:false = a blank that never pays, e.g. a "no mark" gap)
+  function itemXp(results, allRight = true) {
+    const list = Array.isArray(results) ? results.filter(isObj) : [];
+    if (list.some(r => r.graduated === true)) return XP_GRAD;
+    if (!list.length || allRight !== true || !list.every(r => r.ok === true)) return 0;
+    const paying = list.filter(r => r.pays !== false);
+    if (!paying.length) return 0;
+    if (paying.every(r => r.isNew === true)) return XP_NEW;
+    if (paying.some(r => r.wasDue === true || r.isNew === true)) return XP_DUE;
+    return 0;
+  }
+  // records one answer, pays nothing -> { state, ok, graduated, isNew, wasDue, pays }
+  function recordOne(st, id, ok, opts, today, now) {
     ok = ok === true;
     const rv = reviewAnswer(st.reviews, id, ok, today, reviewCap(st.exams, today), now);
     let mistakes = st.mistakes2, grad = false;
@@ -307,12 +318,35 @@
     // solved before the review queue existed (old game.done): a review, not a new item
     const o = oldId(id), seenBefore = !!(o && st.game.done[o.topic] && st.game.done[o.topic][o.id]);
     const isNew = rv.isNew && !seenBefore && !(id in st.mistakes2), wasDue = rv.wasDue || (rv.isNew && !isNew);
-    let xp = 0;
-    if (ok && opts.xp !== false) xp += isNew ? XP_NEW : wasDue ? XP_DUE : 0;
-    if (grad) xp += XP_GRAD;
-    const game = { ...st.game, xp: st.game.xp + xp, done: { ...st.game.done } };
+    const game = { ...st.game, done: { ...st.game.done } };
     if (ok && o) game.done[o.topic] = { ...(game.done[o.topic] || {}), [o.id]: 1 };
-    return { state: { ...st, game, mistakes2: mistakes, reviews: rv.reviews }, xp, graduated: grad, isNew, wasDue };
+    return { state: { ...st, game, mistakes2: mistakes, reviews: rv.reviews }, ok, graduated: grad, isNew, wasDue, pays: opts.xp !== false };
+  }
+  const addXp = (st, xp) => xp ? { ...st, game: { ...st.game, xp: st.game.xp + xp } } : st;
+
+  // one answer that is a whole item (a pratimai question) -> { state, xp, graduated, isNew, wasDue }.
+  // opts: { given, today, now, xp:false for items that never pay }
+  function applyAnswer(state, id, ok, opts = {}) {
+    const st = normalize(state), today = isDay(opts.today) ? opts.today : day(), now = int(opts.now) || Date.now();
+    if (typeof id !== "string" || !ID_RE.test(id)) return { state: st, xp: 0, graduated: false, isNew: false, wasDue: false };
+    const r = recordOne(st, id, ok, isObj(opts) ? opts : {}, today, now), xp = itemXp([r]);
+    return { state: addXp(r.state, xp), xp, graduated: r.graduated, isNew: r.isNew, wasDue: r.wasDue };
+  }
+  // every answer of one item (the blanks of one sentence) at once, paid once.
+  // answers: [{ id, ok, given, xp }]; opts: { today, now, allRight: false when a blank was left out of answers wrong }
+  // -> { state, xp, graduated: ids that graduated, results }
+  function applyItem(state, answers, opts = {}) {
+    let st = normalize(state);
+    const o = isObj(opts) ? opts : {}, today = isDay(o.today) ? o.today : day(), now = int(o.now) || Date.now();
+    const results = [];
+    for (const a of Array.isArray(answers) ? answers : []) {
+      if (!isObj(a) || typeof a.id !== "string" || !ID_RE.test(a.id)) continue;
+      const r = recordOne(st, a.id, a.ok, a, today, now);
+      st = r.state;
+      results.push({ id: a.id, ok: r.ok, graduated: r.graduated, isNew: r.isNew, wasDue: r.wasDue, pays: r.pays });
+    }
+    const xp = itemXp(results, o.allRight !== false);
+    return { state: addXp(st, xp), xp, graduated: results.filter(r => r.graduated).map(r => r.id), results };
   }
 
   // ---------- daily set ----------
@@ -469,7 +503,7 @@
     normalize, normGame, normMistakes, normReviews, normTests, normExams,
     recordWrong, recordRight, graduated, isOpen, isFixed, needsRule, legacyView, applyListSave, openCount, toLegacy,
     replay, streakInfo, finishSet, level,
-    nearestExam, reviewCap, isDue, reviewAnswer, applyAnswer, dailySet,
+    nearestExam, reviewCap, isDue, reviewAnswer, applyAnswer, applyItem, itemXp, dailySet,
     addTestResult, best, last,
     mergeGame, mergeMistakes, mergeReviews, mergeTests, mergeExams, mergeState, pullMerge,
     createStore, saveRun, loadRun, clearRun
