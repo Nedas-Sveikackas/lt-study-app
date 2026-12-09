@@ -2,11 +2,17 @@
    Mailchimp-style light look: white ground, soft grey surfaces, dark brown ink, one yellow for the main action,
    a serif for big headings, pill buttons. Green and red only for right and wrong. No shadows, gradients or blur. */
 
-/* metric-matched stand-in while Instrument Sans loads, so ch widths and line wraps barely move */
+/* Switzer (Fontshare, free licence), self-hosted in /fonts. has every Lithuanian letter. */
+@font-face { font-family:"Switzer"; src:url("fonts/switzer-400.woff2") format("woff2"); font-weight:400; font-style:normal; font-display:swap; }
+@font-face { font-family:"Switzer"; src:url("fonts/switzer-500.woff2") format("woff2"); font-weight:500; font-style:normal; font-display:swap; }
+@font-face { font-family:"Switzer"; src:url("fonts/switzer-600.woff2") format("woff2"); font-weight:600; font-style:normal; font-display:swap; }
+@font-face { font-family:"Switzer"; src:url("fonts/switzer-700.woff2") format("woff2"); font-weight:700; font-style:normal; font-display:swap; }
+
+/* metric-matched stand-in while Switzer loads, so line wraps barely move */
 @font-face {
-  font-family:"Instrument Sans Fallback";
+  font-family:"Switzer Fallback";
   src:local("Arial"), local("Helvetica Neue"), local("Helvetica");
-  size-adjust:96%; ascent-override:95%; descent-override:25%; line-gap-override:0%;
+  size-adjust:97%; ascent-override:96%; descent-override:24%; line-gap-override:0%;
 }
 
 /* tokens only. dev.js lists the vars of this one top-level :root. */
@@ -18,7 +24,7 @@
   --accent-hover:#f5d300; --src:#5a5345;
   /* edge of the yellow pill, switch knob, the logo seal's ink + book pages (the seal keeps its light look in dark) */
   --accent-edge:#231e15; --knob:#ffffff; --seal-ink:#231e15; --seal-page:#ffffff;
-  --font:"Instrument Sans", "Instrument Sans Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font:"Switzer", "Switzer Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
   --serif:"Newsreader", Georgia, "Times New Roman", serif;
   --logo:"Playfair Display SC", Georgia, serif;
   --fs-s:13px; --fs-m:16px; --fs-l:21px; --fs-xl:34px;

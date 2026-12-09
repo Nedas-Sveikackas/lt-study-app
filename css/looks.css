@@ -19,7 +19,7 @@ html.look-naktis body { background:var(--bg); color:var(--ink); }
 /* home: one lilac card for today, then a grid of topic cards */
 html.look-naktis .home { padding-top:20px; }
 html.look-naktis .today { position:relative; padding:24px; border-radius:var(--r-lg); background:var(--lilac); color:var(--on-tint); }
-html.look-naktis .home .big { font-family:var(--font); font-weight:600; font-size:clamp(34px, 9vw, 48px); letter-spacing:-.035em; line-height:1; color:var(--on-tint); margin:0 0 10px; }
+html.look-naktis .home .big { font-family:var(--font); font-weight:600; font-size:clamp(34px, 9vw, 48px); letter-spacing:-.02em; line-height:1; color:var(--on-tint); margin:0 0 10px; }
 html.look-naktis .home .big mark { background:none; padding:0; color:inherit; }
 html.look-naktis .home .meta { color:#3b3361; font-size:14px; }
 html.look-naktis .today .btn.primary.go { background:var(--bg); border-color:var(--bg); color:var(--ink); }
@@ -30,7 +30,7 @@ html.look-naktis .topics li { display:flex; border:0; }
 html.look-naktis .topics li > a { flex:1; }
 html.look-naktis .topics a { position:relative; display:flex; flex-direction:column; align-items:flex-start; justify-content:space-between; gap:18px; min-height:128px; padding:18px 40px 18px 18px; border:0; border-radius:22px; background:var(--card); color:var(--ink); font-size:17px; font-weight:600; letter-spacing:-.01em; }
 html.look-naktis .topics a::after { content:"→"; position:absolute; right:18px; top:16px; font-weight:400; color:var(--muted); transition:transform 200ms var(--ease-out); }
-html.look-naktis .topics a span { order:2; margin:0; align-self:flex-start; font-size:28px; font-weight:600; letter-spacing:-.03em; color:var(--ink); font-variant-numeric:tabular-nums; }
+html.look-naktis .topics a span { order:2; margin:0; align-self:flex-start; font-size:28px; font-weight:600; letter-spacing:-.015em; color:var(--ink); font-variant-numeric:tabular-nums; }
 html.look-naktis .topics a span.due { font-size:13px; padding:4px 10px; border-radius:var(--pill); background:var(--accent); color:var(--accent-ink); }
 html.look-naktis .topics a[data-k="rasyba"] { background:var(--accent); color:var(--on-tint); }
 html.look-naktis .topics a[data-k="skyryba"] { background:var(--coral); color:var(--on-tint); }
@@ -63,7 +63,7 @@ html.look-naktis .ex .sentence, html.look-naktis #app .sentence { font-size:clam
 .home .stat { display:none; }
 html.look-naktis .home .stat { display:flex; flex-direction:column; gap:6px; padding:20px; border-radius:22px; background:var(--card); }
 html.look-naktis .stat p { margin:0; color:var(--muted); font-size:14px; font-weight:600; }
-html.look-naktis .stat > b { font-size:44px; font-weight:700; letter-spacing:-.03em; line-height:1; margin-top:auto; font-variant-numeric:tabular-nums; }
+html.look-naktis .stat > b { font-size:44px; font-weight:700; letter-spacing:-.02em; line-height:1; margin-top:auto; font-variant-numeric:tabular-nums; }
 html.look-naktis .stat small { color:var(--muted); font-size:13px; }
 html.look-naktis .st-streak > b { color:var(--accent); }
 html.look-naktis .st-week ol { display:flex; justify-content:space-between; gap:4px; margin:auto 0 0; padding:0; list-style:none; }
@@ -107,7 +107,8 @@ html.look-naktis .home .st-level { min-height:0; }
   html.look-naktis .srail { flex-direction:column; align-items:stretch; gap:10px; margin:auto 0 0; }
   html.look-naktis .srail .gstat { justify-content:space-between; padding:0 6px; }
   html.look-naktis .sgo { width:100%; }
-  html.look-naktis .sset > div { right:auto; left:0; top:auto; bottom:calc(100% + 6px); }
+  /* settings: the sidebar clips its contents (overflow-y:auto), so the panel opens beside it, pinned to the screen */
+  html.look-naktis .sset > div { position:fixed; left:252px; right:auto; top:auto; bottom:16px; max-height:calc(100dvh - 32px); overflow-y:auto; }
   /* bento: today big on the left, stats on the right, topics under, level strip at the bottom */
   html.look-naktis .home { max-width:1120px; padding:32px 32px 48px; grid-template-columns:repeat(4, 1fr); grid-auto-flow:dense; gap:14px; }
   html.look-naktis .home > .today { grid-column:1 / 3; grid-row:1 / 3; display:flex; flex-direction:column; justify-content:flex-end; min-height:300px; padding:32px; }
@@ -122,13 +123,13 @@ html.look-naktis .home .st-level { min-height:0; }
   /* other pages: a little room from the sidebar */
   html.look-naktis main:not(.home) { padding-left:32px; padding-right:32px; }
 }
-html.look-naktis h1, html.look-naktis h2 { font-family:var(--font); font-weight:700; letter-spacing:-.03em; }
+html.look-naktis h1, html.look-naktis h2 { font-family:var(--font); font-weight:700; letter-spacing:-.015em; }
 @media (min-width:901px) {
   html.look-naktis .slogo em { display:inline; }
   html.look-naktis main:not(.home) { padding-top:40px; }
   html.look-naktis body:has(main.home) .sgo { display:none; }
 }
-html.look-naktis .home .big .cd { font-weight:700; font-size:1.6em; letter-spacing:-.045em; line-height:.95; font-variant-numeric:tabular-nums; }
+html.look-naktis .home .big .cd { font-weight:700; font-size:1.6em; letter-spacing:-.03em; line-height:.95; font-variant-numeric:tabular-nums; }
 html.look-naktis .home .big:has(.cd) { margin-bottom:22px; }
 @media (max-width:900px) { html.look-naktis .home .st-streak { grid-column:1 / -1; } }
 /* login page: dark button on the hero reads as a light pill with dark text */

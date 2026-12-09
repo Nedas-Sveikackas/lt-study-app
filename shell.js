@@ -148,11 +148,14 @@
   // .fly = open; .sdim behind it catches the outside click so it doesn't also press what is under it.
   const grp = shell.querySelector("#sgrp"), gBtn = grp.querySelector(".sgbtn"), gList = grp.querySelector(".sgl");
   const rows = () => [...gList.querySelectorAll("a")];
+  // above 900px the Naktis sidebar shows the list always open (css/looks.css), so it must never be inert there
+  const side = matchMedia("(min-width:901px)");
+  const inSide = () => side.matches && document.documentElement.classList.contains("look-naktis");
   const setFly = (open, focus) => {
     grp.classList.toggle("fly", open);
     shell.classList.toggle("open", open);
     gBtn.setAttribute("aria-expanded", open);
-    gList.inert = !open;
+    gList.inert = !open && !inSide();
     if (open && focus) (rows().find(a => a.classList.contains("on")) || rows()[0]).focus();
   };
   setFly(false);
@@ -173,7 +176,7 @@
     gBtn.focus();
   });
   // the phone layout has no top bar nav: close it when the window narrows past 900px
-  matchMedia("(max-width:900px)").addEventListener("change", () => setFly(false));
+  side.addEventListener("change", () => setFly(false));
 
   addEventListener("hashchange", () => {
     remember();
