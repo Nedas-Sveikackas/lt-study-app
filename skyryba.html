@@ -2,114 +2,52 @@
 <html lang="lt">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Skyrybos treniruoklis</title>
-<style>
-  :root { --bg:#f6f4ef; --card:#fff; --ink:#1d1d1f; --muted:#6b6b70; --line:#e3e0d8; --ok:#1f8a4c; --bad:#c62828; --accent:#1c1915; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); }
-  main { max-width:760px; margin:0 auto; padding:24px 16px 60px; }
-  .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
-  .back { color:var(--muted); text-decoration:none; font-size:14px; }
-  .mode { font-size:14px; color:var(--accent); text-decoration:none; }
-  h1 { font-size:22px; margin:0 0 4px; }
-  .sub { color:var(--muted); margin:0 0 20px; font-size:14px; line-height:1.5; }
-  .card { background:var(--card); border:2px solid var(--line); border-radius:16px; padding:22px; }
-  .sentence { font-size:19px; line-height:2.2; }
-  /* clickable gap between words */
-  .gap { display:inline-block; min-width:14px; height:28px; padding:0 3px; margin:0 1px; vertical-align:middle; border:none; border-radius:6px; background:transparent; font:inherit; font-size:20px; font-weight:700; color:var(--accent); cursor:pointer; line-height:28px; transition:background .12s; }
-  .gap:hover { background:var(--accent-soft); }
-  .gap:focus { outline:2px solid var(--accent); outline-offset:1px; background:var(--sky); }
-  .gap.set { background:var(--accent-softer); }
-  .gap.ok { color:var(--ok); background:var(--ok-soft); }
-  .gap.bad { color:var(--bad); background:var(--bad-soft); }
-  .gap.miss { background:var(--bad-soft); box-shadow:inset 0 -2px 0 var(--bad); }
-  .sentence.done .gap { cursor:default; }
-  .gap.locked { cursor:default; color:var(--ink); font-weight:400; background:none; min-width:0; padding:0; }
-  .actions { display:flex; gap:10px; margin-top:20px; flex-wrap:wrap; }
-  .actions button { font:inherit; font-size:16px; padding:12px 20px; border-radius:12px; border:none; cursor:pointer; }
-  .primary { background:var(--btn); color:var(--btn-ink); }
-  .secondary { background:var(--line); color:var(--ink); }
-  .result { margin-top:20px; }
-  .score { font-weight:600; margin-bottom:12px; }
-  .mistake { border-left:4px solid var(--bad); background:var(--bad-soft); padding:10px 14px; border-radius:0 10px 10px 0; margin-bottom:10px; }
-  .mistake .w, .good .w { font-size:17px; }
-  .mistake .w s { color:var(--bad); } .w s { text-decoration:none; } .w u { text-decoration-thickness:2px; text-underline-offset:3px; }
-  .mistake .w b, .good .w b { color:var(--ok); }
-  .mistake .r, .good .r { color:var(--muted); font-size:14px; margin-top:4px; }
-  .allok { color:var(--ok); font-weight:600; }
-  .progress { position:relative; height:26px; margin:-6px 0 14px; font-size:13px; color:var(--muted); }
-  .progress span { position:relative; z-index:1; }
-  .progress i { position:absolute; left:0; bottom:0; height:4px; background:var(--accent); border-radius:999px; transition:width .3s ease; z-index:1; }
-  .progress::after { content:""; position:absolute; left:0; right:0; bottom:0; height:4px; background:var(--line); border-radius:999px; }
-  .kept { color:var(--ok); font-weight:700; }
-  .rsum { text-align:center; padding:10px 0 6px; }
-  .rsum .big { font-size:48px; font-weight:800; line-height:1; }
-  .rsum .pct { font-size:18px; color:var(--muted); margin-top:6px; }
-  .rsum.good .big { color:var(--ok); } .rsum.mid .big { color:var(--orange); } .rsum.low .big { color:var(--bad); }
-  .ractions { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:16px; }
-  .ractions button { font:inherit; font-size:16px; padding:12px 20px; border-radius:12px; border:none; cursor:pointer; }
-  .ractions .fixbtn { margin-top:0; padding:12px 20px; }
-  .empty { color:var(--muted); line-height:1.6; }
-  .fixbtn { display:inline-block; margin-top:6px; padding:10px 16px; border-radius:12px; background:var(--bad); color:#fff; text-decoration:none; font-weight:600; font-size:15px; }
-  .rightlist { margin:14px 0 10px; }
-  .rightlist > summary { cursor:pointer; color:var(--ok); font-weight:600; list-style:none; user-select:none; margin-bottom:10px; }
-  .rightlist > summary::-webkit-details-marker { display:none; }
-  .rightlist > summary::after { content:" ▾"; display:inline-block; transition:transform .2s; }
-  .rightlist[open] > summary::after { transform:rotate(180deg); }
-  .good { border-left:4px solid var(--ok); background:var(--ok-soft); padding:10px 14px; border-radius:0 10px 10px 0; margin-bottom:10px; animation:slide .25s ease-out; }
-  .full { margin-top:8px; font-size:14px; }
-  .full summary { cursor:pointer; color:var(--accent); font-weight:600; list-style:none; user-select:none; }
-  .full summary::-webkit-details-marker { display:none; }
-  .full summary::after { content:" ▾"; display:inline-block; transition:transform .2s; }
-  .full[open] summary::after { transform:rotate(180deg); }
-  .full .body { margin-top:8px; padding:10px 12px; background:var(--card); border:2px solid var(--line); border-radius:10px; color:var(--ink); line-height:1.55; animation:slide .25s ease-out; }
-  .full .body p { margin:0 0 8px; } .full .body p:last-child { margin:0; }
-  .picker { position:absolute; display:flex; gap:4px; padding:5px; background:var(--pop); border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,.18); transform:translate(-50%, -100%); z-index:10; animation:pop .15s ease-out; }
-  .picker::after { content:""; position:absolute; left:50%; bottom:-5px; width:10px; height:10px; background:var(--pop); transform:translateX(-50%) rotate(45deg); }
-  .picker button { width:36px; height:36px; border:none; border-radius:8px; background:#202f36; color:var(--ink); font:inherit; font-size:20px; font-weight:700; cursor:pointer; position:relative; z-index:1; }
-  .picker button:hover { background:var(--accent); }
-  .picker button.cur { background:#2b3d45; box-shadow:inset 0 0 0 2px var(--sky); }
-  @keyframes pop { from { opacity:0; transform:translate(-50%, -85%) scale(.92); } }
-  .full .body .src { font-size:12px; color:var(--muted); margin-bottom:8px; }
-  @keyframes slide { from { opacity:0; transform:translateY(-8px); } }
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#121214">
+<title>Skyryba – Žiniuonis</title>
+<link rel="stylesheet" href="theme.css?v=44">
+<link rel="stylesheet" href="css/looks.css?v=15">
+<link rel="stylesheet" href="css/pages-c.css?v=7">
+<script src="head.js?v=7"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400..900&display=swap">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23ffc800%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-family=%27Arial%27 font-weight=%27bold%27 font-size=%2738%27 fill=%27%231a1400%27 text-anchor=%27middle%27%3E%C4%84%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="theme.css?v=31">
-<script>try { const s = JSON.parse(localStorage.getItem("settings")) || {}; for (const k in s) if (s[k]) document.documentElement.classList.add("set-" + k); } catch {}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;700&family=Newsreader:opsz,wght@6..72,500&family=Playfair+Display+SC:wght@700&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ccircle%20cx='50'%20cy='50'%20r='47'%20fill='%23ffe01b'%20stroke='%23231e15'%20stroke-width='5'/%3E%3Cg%20stroke='%23231e15'%20stroke-width='5'%20stroke-linejoin='round'%20stroke-linecap='round'%3E%3Cpath%20d='M22%2070%20C31%2067%2042%2068%2050%2073%20C58%2068%2069%2067%2078%2070'%20fill='none'/%3E%3Cpath%20d='M50%2037%20C42%2032%2031%2031%2024%2034%20V67%20C31%2064%2042%2065%2050%2070%20Z%20M50%2037%20C58%2032%2069%2031%2076%2034%20V67%20C69%2064%2058%2065%2050%2070%20Z'%20fill='%23fff'/%3E%3C/g%3E%3C/svg%3E">
 </head>
 <body>
-<main>
-  <div class="top">
-    <a class="back" href="app.html">← Visos temos</a>
-    <a class="mode" id="modeLink" href="klaidos.html#skyryba">Mano klaidos</a>
-  </div>
-  <h1 id="title">Skyrybos treniruoklis</h1>
-  <p class="sub" id="sub">Spausk tarpą tarp žodžių, kad padėtum ženklą. Užvesk pelę ant tarpo – iššoks pasirinkimai (<b>∅ , – :</b>), arba spausk tarpą, kad ženklai keistųsi.</p>
+<main class="ex">
+  <h1 id="title">Skyryba</h1>
+  <p class="sub" id="sub">Spausk tarpą tarp žodžių ir pasirink ženklą (<b>∅ , – :</b>).</p>
   <div class="card">
-    <div class="progress" id="progress"></div>
+    <div class="meta"><div class="progress" id="progress"></div><a class="mode" id="modeLink" href="klaidos.html#skyryba">Mano klaidos</a></div>
+    <div id="dailyRule"></div>
     <div class="sentence" id="sentence"></div>
+    <div class="result" id="result" aria-live="polite"></div>
     <div class="actions" id="actions">
       <button class="primary" id="check">Tikrinti</button>
-      <button class="secondary" id="next">Kitas sakinys</button>
+      <button class="secondary" id="next">Kitas</button>
     </div>
-    <div class="result" id="result"></div>
   </div>
 </main>
-<script src="shell.js?v=20"></script>
-
-<script src="data.js?v=2"></script>
-<script src="skyryba-data.js?v=3"></script>
-<script src="round.js?v=8"></script>
+<script src="shell.js?v=29"></script>
+<script src="game-core.js?v=2"></script>
+<script src="game.js?v=4"></script>
+<script src="data.js?v=4"></script>
+<script src="skyryba-data.js?v=4"></script>
+<script src="round.js?v=13"></script>
+<script src="daily.js?v=1"></script>
 <script>
 const MISTAKE_MODE = new URLSearchParams(location.search).has("klaidos");
+// ?daily = the daily set (daily.js): this page plays the run's skyryba items, one sentence each
+const DAILY = !MISTAKE_MODE && Daily.on;
 if (MISTAKE_MODE) {
-  document.getElementById("title").textContent = "Skyrybos klaidų treniruotė";
-  document.getElementById("sub").textContent = "Sakiniai, kuriuose suklydai. Sudėk visus ženklus – atsakyk teisingai 2 kartus iš eilės ir klaida keliauja į pataisytas.";
-  document.getElementById("modeLink").textContent = "Klaidų sąrašas";
+  document.getElementById("title").textContent = "Mano klaidos";
+  document.getElementById("sub").textContent = "2 kartus teisingai skirtingomis dienomis: klaida pataisyta.";
+  document.getElementById("title").classList.add("show");
+  document.getElementById("sub").classList.add("show");
+  document.getElementById("modeLink").textContent = "Sąrašas";
 }
+if (DAILY) document.getElementById("modeLink").hidden = true;
 
 const MARKS = ["", ",", "–", ":"];
 // fixing = { i, keys, given } while redoing a round's mistakes (see round.js): only keys are gaps
@@ -132,7 +70,8 @@ function load(i, fix = null) {
       if (bad) return esc(w) + (m === "–" ? ` <span class="kept miss">–</span> ` : `<span class="kept miss">${esc(m || "_")}</span> `);
       return esc(w) + (m === "–" ? ` <span class="kept">–</span> ` : m ? `<span class="kept">${esc(m)}</span> ` : " ");
     }
-    return `${esc(w)}<button class="gap" data-g="${g}" data-m=""></button>`;
+    // data-probe-skip: the gap is a space wide on purpose, its 44px tap box is the ::after (theme.css), which the size probe cannot see
+    return `${esc(w)}<button class="gap" data-g="${g}" data-m="" data-probe-skip></button>`;
   }).join("");
   document.getElementById("result").innerHTML = "";
   hidePicker();
@@ -141,7 +80,7 @@ function load(i, fix = null) {
 
 function setMark(b, mark) {
   b.dataset.m = mark; b.textContent = mark;
-  b.className = "gap" + (mark ? " set" : "");
+  b.className = "gap" + (mark ? " set" : "") + (mark === "–" ? " dash" : "");
 }
 document.getElementById("sentence").addEventListener("click", e => {
   const b = e.target.closest(".gap"); if (!b || checked) return;
@@ -163,7 +102,8 @@ function showPicker(b) {
   document.body.appendChild(picker);
   const r = b.getBoundingClientRect(), half = picker.offsetWidth / 2;
   picker.style.left = (Math.min(Math.max(r.left + r.width / 2, half + 8), innerWidth - half - 8) + scrollX) + "px";
-  picker.style.top = (r.top + scrollY - 10) + "px";
+  // the gap is a thin line on the baseline: sit the picker above the text of that line
+  picker.style.top = (r.bottom - parseFloat(getComputedStyle(b).fontSize) * 1.1 + scrollY - 8) + "px";
   picker.addEventListener("click", e => {
     const c = e.target.closest("button"); if (!c) return;
     setMark(b, c.dataset.mark);
@@ -201,10 +141,14 @@ function check() {
   const addPair = (g, m) => { const p = sent.gaps[g].pair; if (p) (pairVals[p] = pairVals[p] || new Set()).add(m); };
   document.querySelectorAll(".sentence .gap").forEach(b => addPair(+b.dataset.g, b.dataset.m));
   if (fixing) sent.gaps.forEach((_, g) => { if (!fixing.keys.includes(g)) addPair(g, fixing.given[g] ?? ""); });
+  window.Game?.beginItem();   // the sentence pays XP once, not per gap
   document.querySelectorAll(".sentence .gap").forEach(b => {
     const g = +b.dataset.g, gap = sent.gaps[g], val = b.dataset.m;
     const ok = gap.ans.includes(val) && !(gap.pair && pairVals[gap.pair].size > 1);
-    b.className = "gap " + (ok ? (val ? "ok" : "") : (val ? "bad" : "miss"));
+    // wrong: show the right mark in red; an extra mark where none belongs stays, struck through
+    const show = ok ? val : (gap.ans.find(x => x) ?? "") || val;
+    b.textContent = show;
+    b.className = "gap " + (ok ? (val ? "ok" : "") : (val ? "bad" : "miss")) + (!ok && val && !gap.ans.some(x => x) ? " extra" : "") + (show === "–" ? " dash" : "");
     // Only remember gaps that matter: a mark was expected, or a wrong mark was added
     if (!gap.def || !ok || (current + ":" + g) in skLoadMistakes()) skRecord(current, g, ok, val);
     seen[g] = val;
@@ -212,6 +156,7 @@ function check() {
     if (!ok) wrong.push({ g, gap, val });
     else if (!gap.def) correct.push({ g, gap, val });
   });
+  window.Game?.endItem(!wrong.length);
   document.getElementById("check").style.display = "none";
   const a = sent.words;
   // Your mistake → the right answer + rule, shown right after checking so you learn from it
@@ -230,14 +175,15 @@ function check() {
   let html = fixing
     ? `<div class="score">${wrong.length ? `Pataisyta ${pts - wrong.length} / ${pts}` : "Viskas pataisyta!"}</div>`
     : `<div class="score">${wrong.length ? `${wrong.length} ${wrong.length === 1 ? "klaida" : "klaidos"}` : "Viskas teisingai!"}</div>`;
-  if (wrong.length && !fixing) html += `<div class="hint">Klaidas galėsi pataisyti, kai baigsi visus sakinius.</div>`;
+  if (wrong.length && !fixing && !DAILY) html += `<div class="hint">Pataisysi rato gale.</div>`;
   document.getElementById("result").innerHTML = html + mHtml;
+  if (DAILY) return dailyChecked(wrong.map(w => w.g));
   roundAdd(good, pts, mHtml, redo, { i: current, keys: [], given: seen, bad: [...new Set(badKeys)] });
   updateModeLink();
 }
 
 function updateModeLink() {
-  if (MISTAKE_MODE) return;
+  if (MISTAKE_MODE || DAILY) return;
   const n = Object.keys(skLoadMistakes()).length;
   document.getElementById("modeLink").textContent = n ? `Mano klaidos (${n})` : "Mano klaidos";
 }
@@ -268,19 +214,56 @@ function showNoMistakes() {
 }
 
 document.getElementById("check").onclick = check;
-document.getElementById("next").onclick = roundNext;
+document.getElementById("next").onclick = () => goNext();
 document.addEventListener("keydown", e => {
   if (e.key !== "Enter" || e.repeat) return;   // holding Enter must not check the next sentence empty
-  if (e.target.closest(".gap") || !e.target.closest("button, a, summary")) { if (document.getElementById("actions").style.display === "none") return; e.preventDefault(); checked ? roundNext() : check(); }
+  if (e.target.closest(".gap") || !e.target.closest("button, a, summary")) { if (document.getElementById("actions").style.display === "none") return; e.preventDefault(); checked ? goNext() : check(); }
 });
 updateModeLink();
-roundStart(() => Math.min(ROUND_SIZE, pool().length), "skyryba.html?klaidos", pickNext, fix => load(fix.i, fix.keys ? fix : null), showNoMistakes);
-roundGo(0);
+// ---------- daily set ----------
+let dcur = null, dWrong = [];
+function dailyPlay() {
+  dcur = Daily.current("skyryba");
+  if (!dcur) return;
+  const si = +dcur.items[0].id.split(":")[1];
+  if (!SK_SENTENCES[si]) return Daily.advance(dcur, {}, "skyryba", dailyPlay);   // a sentence that is gone: skip it
+  dWrong = [];
+  load(si);
+  document.getElementById("progress").innerHTML = Daily.progress(dcur);
+  // a mistake missed 3 times: its rule comes first
+  document.getElementById("dailyRule").innerHTML = Daily.ruleCard(dcur, it => {
+    const gap = sent.gaps[+it.id.split(":")[2]];
+    return gap && { title: SK_CATS[gap.cat]?.name || "", text: gap.rule };
+  });
+  // no skipping in the daily set: Kitas shows after Tikrinti
+  document.getElementById("actions").style.display = "";
+  document.getElementById("check").style.display = "";
+  document.getElementById("next").style.display = "none";
+  scrollTo(0, 0);
+}
+function dailyChecked(wrongGaps) {
+  dWrong = wrongGaps;
+  const n = document.getElementById("next");
+  n.textContent = Daily.isLast(dcur) ? "Baigti" : "Kitas";
+  n.style.display = "";
+}
+function goNext() {
+  if (!DAILY) return roundNext();
+  if (!checked || !dcur) return;
+  const oks = {};
+  for (const it of dcur.items) oks[it.id] = !dWrong.includes(+it.id.split(":")[2]);
+  Daily.advance(dcur, oks, "skyryba", dailyPlay);
+}
+
+if (DAILY) dailyPlay();
+else {
+  roundStart(() => Math.min(ROUND_SIZE, pool().length), "skyryba.html?klaidos", pickNext, fix => load(fix.i, fix.keys ? fix : null), showNoMistakes);
+  roundGo(0);
+}
 </script>
-<script src="demo-report.js"></script><!-- DEMO: remove later -->
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="auth-config.js"></script><script defer src="auth.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="auth-config.js"></script><script defer src="auth.js?v=7"></script>
 <script src="hyphen.js?v=2"></script>
-<script src="dev.js"></script>
-<script src="motion.js?v=11"></script>
+<script src="dev.js?v=3"></script>
+<script src="motion.js?v=12"></script>
 </body>
 </html>

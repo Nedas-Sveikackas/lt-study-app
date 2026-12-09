@@ -2,82 +2,41 @@
 <html lang="lt">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#121214">
 <title>Pratimai</title>
-<style>
-  :root { --bg:#f6f4ef; --card:#fff; --ink:#1d1d1f; --muted:#6b6b70; --line:#e3e0d8; --ok:#1f8a4c; --bad:#c62828; --accent:#1c1915; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); }
-  main { max-width:760px; margin:0 auto; padding:24px 16px 60px; }
-  .back { display:inline-block; color:var(--muted); text-decoration:none; font-size:14px; margin-bottom:12px; }
-  h1 { font-size:22px; margin:0 0 4px; }
-  .sub { color:var(--muted); margin:0 0 18px; font-size:14px; line-height:1.5; }
-  .tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
-  .tab { font:inherit; font-size:15px; padding:8px 16px; border-radius:999px; border:2px solid var(--line); background:var(--card); cursor:pointer; }
-  .tab.on { background:var(--btn); color:var(--btn-ink); border-color:var(--btn); }
-  .card { background:var(--card); border:2px solid var(--line); border-radius:16px; padding:22px; }
-  .progress { position:relative; height:26px; margin:-6px 0 14px; font-size:13px; color:var(--muted); }
-  .progress span { position:relative; z-index:1; }
-  .progress i { position:absolute; left:0; bottom:0; height:4px; background:var(--accent); border-radius:999px; transition:width .3s ease; z-index:1; }
-  .progress::after { content:""; position:absolute; left:0; right:0; bottom:0; height:4px; background:var(--line); border-radius:999px; }
-  .q { font-size:20px; line-height:1.7; min-height:3.4em; }
-  .slot { display:inline-block; min-width:4ch; padding:0 6px; border-bottom:2px solid var(--accent); background:var(--sky-soft); border-radius:6px 6px 0 0; text-align:center; }
-  .slot.ok { border-color:var(--ok); background:var(--ok-soft); color:var(--ok); }
-  .slot.bad { border-color:var(--bad); background:var(--bad-soft); color:var(--bad); }
-  .opts { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
-  .opt { font:inherit; font-size:17px; min-width:64px; padding:12px 18px; border-radius:12px; border:2px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; transition:background .15s, border-color .15s, transform .1s; }
-  .opt:hover:not(:disabled) { border-color:var(--accent); }
-  .opt:active:not(:disabled) { transform:scale(.97); }
-  .opt:disabled { cursor:default; }
-  .opt.ok { background:var(--ok-soft); border-color:var(--ok); color:var(--ok); font-weight:600; }
-  .opt.bad { background:var(--bad-soft); border-color:var(--bad); color:var(--bad); text-decoration:line-through; }
-  .opt kbd { font:inherit; font-size:12px; color:var(--muted); margin-right:6px; }
-  .legend { margin-top:10px; font-size:13px; color:var(--muted); }
-  .rule { margin-top:16px; padding:12px 16px; background:var(--ok-soft); border-radius:var(--r-sm); font-size:15px; line-height:1.5; }
-  .rule.bad { background:var(--bad-soft); }
-  .actions { display:flex; gap:10px; margin-top:18px; }
-  .actions button, .ractions button { font:inherit; font-size:16px; padding:12px 20px; border-radius:12px; border:none; cursor:pointer; }
-  .primary { background:var(--btn); color:var(--btn-ink); }
-  .secondary { background:var(--line); color:var(--ink); }
-  .rsum { text-align:center; padding:10px 0 6px; }
-  .rsum .big { font-size:48px; font-weight:800; line-height:1; }
-  .rsum .pct { font-size:18px; color:var(--muted); margin-top:6px; }
-  .rsum.good .big { color:var(--ok); } .rsum.mid .big { color:var(--orange); } .rsum.low .big { color:var(--bad); }
-  .ractions { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:16px; }
-  .mistake { border-left:4px solid var(--bad); background:var(--bad-soft); padding:10px 14px; border-radius:0 10px 10px 0; margin-top:10px; }
-  .mistake .w { font-size:16px; line-height:1.5; }
-  .mistake .w s { color:var(--bad); } .mistake .w b { color:var(--ok); }
-  .mistake .r { color:var(--muted); font-size:14px; margin-top:4px; }
-  .empty { color:var(--muted); line-height:1.6; }
-  /* theme.css styles .mistake for the expandable rows elsewhere – keep the simple red row here */
-  .card .mistake { background:var(--bad-soft); padding:12px 16px; margin:10px 0 0; width:auto; border-radius:var(--r-sm); box-shadow:none; }
-  /* no soft hyphens inside answers – "nebe-jauku" would look like a written hyphen */
-  .opt, .slot { white-space:nowrap; }
-</style>
+<script>if (!["kartu", "rusis", "kultura"].includes(location.hash.slice(1))) history.replaceState(null, "", location.pathname + location.search + "#kartu");</script>
+<link rel="stylesheet" href="theme.css?v=44">
+<link rel="stylesheet" href="css/looks.css?v=15">
+<link rel="stylesheet" href="css/pages-c.css?v=7">
+<script src="head.js?v=7"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400..900&display=swap">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23ffc800%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-family=%27Arial%27 font-weight=%27bold%27 font-size=%2738%27 fill=%27%231a1400%27 text-anchor=%27middle%27%3E%C4%84%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="theme.css?v=31">
-<script>try { const s = JSON.parse(localStorage.getItem("settings")) || {}; for (const k in s) if (s[k]) document.documentElement.classList.add("set-" + k); } catch {}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;700&family=Newsreader:opsz,wght@6..72,500&family=Playfair+Display+SC:wght@700&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ccircle%20cx='50'%20cy='50'%20r='47'%20fill='%23ffe01b'%20stroke='%23231e15'%20stroke-width='5'/%3E%3Cg%20stroke='%23231e15'%20stroke-width='5'%20stroke-linejoin='round'%20stroke-linecap='round'%3E%3Cpath%20d='M22%2070%20C31%2067%2042%2068%2050%2073%20C58%2068%2069%2067%2078%2070'%20fill='none'/%3E%3Cpath%20d='M50%2037%20C42%2032%2031%2031%2024%2034%20V67%20C31%2064%2042%2065%2050%2070%20Z%20M50%2037%20C58%2032%2069%2031%2076%2034%20V67%20C69%2064%2058%2065%2050%2070%20Z'%20fill='%23fff'/%3E%3C/g%3E%3C/svg%3E">
 </head>
 <body>
-<main>
-  <a class="back" href="app.html">← Visos temos</a>
+<main class="ex">
   <h1 id="title">Pratimai</h1>
   <p class="sub" id="sub"></p>
   <div class="tabs" id="tabs"></div>
   <div class="card" id="card"></div>
 </main>
-<script src="shell.js?v=20"></script>
-
-<script src="data.js?v=2"></script>
-<script src="pratimai-data.js?v=3"></script>
+<script src="shell.js?v=29"></script>
+<script src="game-core.js?v=2"></script>
+<script src="game.js?v=4"></script>
+<script src="data.js?v=4"></script>
+<script src="pratimai-data.js?v=4"></script>
+<script src="daily.js?v=1"></script>
 <script>
 // One round = 5 questions of one mode; "klaidos" = only questions you got wrong before
 const ROUND = 5;
 const RUSIS_NAMES = { V: "vientisinis", SP: "sudėtinis prijungiamasis", SS: "sudėtinis sujungiamasis", SB: "sudėtinis bejungtukis", SM: "sudėtinis mišrusis" };
 let mode = Object.keys(PR_MODES).includes(location.hash.slice(1)) ? location.hash.slice(1) : "kartu";
 let onlyMistakes = false, queue = [], pos = 0, answered = false, results = [];
+// ?daily = the daily set (daily.js): one question per run item "p:mode:i"
+const DAILY = Daily.on;
+let dcur = null;
 
 const opts = (m, it) => it.o || PR_MODES[m].opts;
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -86,11 +45,11 @@ const mistakeIds = m => Object.keys(prLoad()).filter(id => id.startsWith(m + ":"
 // Each exercise type is its own section (sidebar link = #kartu / #rusis / #kultura).
 // Tabs only appear when there are mistakes: all questions vs. only the ones you got wrong.
 function renderTabs() {
-  const n = mistakeIds(mode).length;
+  const n = DAILY ? 0 : mistakeIds(mode).length;
   document.getElementById("tabs").innerHTML = !n ? "" :
     `<button class="tab ${onlyMistakes ? "" : "on"}" data-m="${mode}">Visi klausimai</button><button class="tab ${onlyMistakes ? "on" : ""}" data-only="1">Klaidos (${n})</button>`;
   document.getElementById("title").textContent = PR_MODES[mode].name;
-  document.title = PR_MODES[mode].name + " – Lietuvių kalbos treniruoklis";
+  document.title = PR_MODES[mode].name + " – Žiniuonis";
   document.getElementById("sub").textContent = PR_MODES[mode].sub;
 }
 
@@ -112,11 +71,15 @@ function sentenceHtml(it, filled, ok) {
 function show() {
   answered = false;
   const it = PR_MODES[mode].items[queue[pos]], o = opts(mode, it);
+  const prog = DAILY && dcur ? Daily.progress(dcur) : `<span>Klausimas ${pos + 1} / ${queue.length}</span><i style="width:${pos / queue.length * 100}%"></i>`;
+  // daily set: a question missed 3 times shows its rule first
+  const rule = DAILY && dcur ? Daily.ruleCard(dcur, () => ({ title: PR_MODES[mode].name, text: it.r })) : "";
   document.getElementById("card").innerHTML = `
-    <div class="progress"><span>Klausimas ${pos + 1} / ${queue.length}</span><i style="width:${pos / queue.length * 100}%"></i></div>
+    <div class="meta"><div class="progress">${prog}</div></div>
+    ${rule}
     <div class="q">${sentenceHtml(it)}</div>
     <div class="opts">${o.map((x, i) => `<button class="opt" data-i="${i}"><kbd>${i + 1}</kbd>${esc(x)}</button>`).join("")}</div>
-    ${mode === "rusis" ? `<div class="legend">${o.map(x => `${x} – ${RUSIS_NAMES[x]}`).join(", ")}</div>` : ""}
+    ${mode === "rusis" ? `<div class="legend">${o.map(x => `${x}: ${RUSIS_NAMES[x]}`).join(", ")}</div>` : ""}
     <div id="after"></div>`;
 }
 
@@ -132,21 +95,41 @@ function answer(i) {
     else if (+b.dataset.i === i) b.classList.add("bad");
   });
   if (it.s.includes("___")) document.querySelector(".q").innerHTML = sentenceHtml(it, o[it.a], true);
-  const last = pos === queue.length - 1;
+  const last = DAILY && dcur ? Daily.isLast(dcur) : pos === queue.length - 1;
   document.getElementById("after").innerHTML = `
     <div class="rule ${ok ? "" : "bad"}">${ok ? "Teisingai. " : `Teisingai būtų: <b>${esc(o[it.a])}</b>. `}${esc(it.r)}</div>
-    <div class="actions"><button class="primary" id="next">${last ? "Rezultatai" : "Kitas"}</button></div>`;
+    <div class="actions"><button class="primary" id="next">${last ? (DAILY ? "Baigti" : "Rezultatai") : "Kitas"}</button></div>`;
   document.getElementById("next").focus();
   renderTabs();
 }
 
-function next() { if (++pos < queue.length) show(); else summary(); }
+function next() {
+  if (DAILY) {
+    if (!answered || !dcur) return;
+    const r = results[results.length - 1];
+    return Daily.advance(dcur, { [dcur.items[0].id]: !!r?.ok }, "pratimai", dailyPlay);
+  }
+  if (++pos < queue.length) show(); else summary();
+}
+
+// daily set: play the run's current pratimai item, switching the section (#kartu / #rusis / #kultura) to its mode
+function dailyPlay() {
+  dcur = Daily.current("pratimai");
+  if (!dcur) return;
+  const [, m, i] = dcur.items[0].id.split(":");
+  if (!PR_MODES[m]?.items[+i]) return Daily.advance(dcur, {}, "pratimai", dailyPlay);   // a question that is gone: skip it
+  mode = m; onlyMistakes = false; queue = [+i]; pos = 0; results = [];
+  if (location.hash.slice(1) !== m) { history.replaceState(null, "", location.pathname + location.search + "#" + m); dispatchEvent(new HashChangeEvent("hashchange")); }
+  renderTabs(); show();
+  scrollTo(0, 0);
+}
 
 function summary() {
+  window.Game?.finishSet();
   const good = results.filter(r => r.ok).length, total = results.length, pct = Math.round(good / total * 100);
   const wrong = results.filter(r => !r.ok), n = mistakeIds(mode).length;
   document.getElementById("card").innerHTML = `
-    <div class="progress"><span>Raundas baigtas</span><i style="width:100%"></i></div>
+    <div class="meta"><div class="progress"><span>Raundas baigtas</span><i style="width:100%"></i></div></div>
     <div class="rsum ${pct >= 85 ? "good" : pct >= 60 ? "mid" : "low"}"><div class="big">${good} / ${total}</div><div class="pct">${pct}% teisingai</div></div>
     <div class="ractions">
       ${n ? `<button class="primary" id="fixAll">Treniruoti klaidas (${n})</button>` : ""}
@@ -162,13 +145,14 @@ function summary() {
 document.getElementById("tabs").addEventListener("click", e => {
   const b = e.target.closest(".tab"); if (!b) return;
   if (b.dataset.only) onlyMistakes = true;
-  else { mode = b.dataset.m; onlyMistakes = false; history.replaceState(null, "", "#" + mode); }
+  else { mode = b.dataset.m; onlyMistakes = false; history.replaceState(null, "", "#" + mode); dispatchEvent(new HashChangeEvent("hashchange")); }
   newRound();
 });
 // sidebar switched section on this same page
 addEventListener("hashchange", () => {
   const m = location.hash.slice(1);
   if (!PR_MODES[m] || m === mode) return;
+  if (DAILY) return location.replace("pratimai.html#" + m);   // left the daily set for a section: plain page
   mode = m; onlyMistakes = false; newRound();
 });
 document.getElementById("card").addEventListener("click", e => {
@@ -182,11 +166,11 @@ document.addEventListener("keydown", e => {
   if (!answered && n >= 1 && n <= document.querySelectorAll(".opt").length) { e.preventDefault(); answer(n - 1); }
   else if (answered && e.key === "Enter" && document.getElementById("next") && !e.target.closest?.(".tab")) { e.preventDefault(); next(); }
 });
-newRound();
+if (DAILY) dailyPlay(); else newRound();
 </script>
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="auth-config.js"></script><script defer src="auth.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="auth-config.js"></script><script defer src="auth.js?v=7"></script>
 <script src="hyphen.js?v=2"></script>
-<script src="dev.js"></script>
-<script src="motion.js?v=11"></script>
+<script src="dev.js?v=3"></script>
+<script src="motion.js?v=12"></script>
 </body>
 </html>

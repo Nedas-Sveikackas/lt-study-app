@@ -2,163 +2,174 @@
 <html lang="lt">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Apžvalga – Lietuvių kalbos treniruoklis</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#121214">
+<title>Pradžia – Žiniuonis</title>
 <script>document.documentElement.classList.add("js"); setTimeout(() => { if (!window.__motion) document.documentElement.classList.remove("js"); }, 2500);</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400..900&display=swap">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23ffc800%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-family=%27Arial%27 font-weight=%27bold%27 font-size=%2738%27 fill=%27%231a1400%27 text-anchor=%27middle%27%3E%C4%84%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="theme.css?v=31">
-<style>
-  body { margin:0; }
-  * { box-sizing:border-box; }
-  main { max-width:1180px; margin:0 auto; padding:32px 28px 72px; }
-  h1, h2, h3 { margin:0; }
-
-  /* greeting row */
-  .greet { display:flex; align-items:flex-end; justify-content:space-between; gap:20px; margin-bottom:28px; }
-  .greet h1 { font-size:clamp(30px, 4vw, 40px); margin:0 0 6px; }
-  .greet p { margin:0; color:var(--muted); font-size:15px; }
-
-  .lbl { display:flex; justify-content:space-between; align-items:baseline; margin:0 0 14px; }
-  .lbl h2 { font-size:20px; }
-  .lbl span { color:var(--muted); font-size:14px; }
-
-  /* pick what to learn */
-  .pick { display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; margin-bottom:36px; }
-  .pc { position:relative; display:flex; flex-direction:column; gap:10px; min-height:190px; padding:20px; border-radius:20px; background:var(--card); color:var(--ink); text-decoration:none; box-shadow:inset 0 0 0 2px var(--line), 0 1px 2px rgba(0,0,0,0.06); transition:transform 220ms var(--ease-out), box-shadow 220ms ease; }
-  /* icon in a beige tile, like the reference site's cards */
-  .pc h3 { display:flex; align-items:center; gap:12px; font-size:19px; font-weight:700; letter-spacing:-.02em; }
-  .gl { flex:none; width:40px; height:40px; display:grid; place-items:center; border-radius:10px; background:var(--accent-soft); color:var(--ink); }
-  .gl svg { width:20px; height:20px; }
-  .pc p { margin:0; color:var(--muted); font-size:13.5px; line-height:1.5; }
-  .pc .go { margin-top:auto; display:flex; align-items:center; justify-content:space-between; padding-top:12px; border-top:2px solid var(--line); font-size:13px; font-weight:500; color:var(--indigo); }
-  .pc.main-pick { background:linear-gradient(160deg, var(--card) 45%, var(--sky-soft)); }
-  @media (hover:hover) and (pointer:fine) {
-    .pc:hover { transform:translateY(-3px); box-shadow:inset 0 0 0 1px var(--sky), 0 22px 40px -26px rgba(0,0,0,0.40); }
-  }
-  .pc:active { transform:translateY(-1px) scale(.99); }
-
-  /* progress dashboard */
-  .dash { display:grid; grid-template-columns:1fr 1.6fr; gap:14px; }
-  .sc { display:flex; flex-direction:column; padding:18px; border-radius:20px; background:var(--card); box-shadow:inset 0 0 0 2px var(--line); }
-  .sc .h { display:flex; align-items:center; gap:10px; font-size:14px; color:var(--muted); }
-  .sc .v { display:flex; align-items:center; gap:10px; margin:14px 0 16px; }
-  .sc .v b { font-size:36px; font-weight:400; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
-  .chipx { padding:3px 9px; border-radius:999px; font-size:11.5px; font-weight:500; background:var(--ok-soft); color:var(--ok); white-space:nowrap; }
-  .chipx:empty { display:none; }
-  .chipx.bad { background:var(--bad-soft); color:var(--bad); } .chipx.n { background:var(--accent-soft); color:var(--indigo); }
-  .sc a { margin-top:auto; display:flex; justify-content:space-between; gap:8px; padding-top:12px; border-top:2px solid var(--line); color:var(--muted); font-size:13px; text-decoration:none; }
-  .sc a b { color:var(--ink); font-weight:600; }
-  @media (hover:hover) and (pointer:fine) { .sc a:hover { color:var(--ink); } }
-  .top { grid-row:1 / span 2; grid-column:2; display:flex; flex-direction:column; padding:18px; border-radius:20px; background:var(--card); box-shadow:inset 0 0 0 2px var(--line); }
-  .top h3 { font-size:17px; font-weight:500; letter-spacing:-.02em; }
-  .top > p { margin:4px 0 12px; font-size:13px; color:var(--muted); }
-  .top ol { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px; }
-  .top li a { display:grid; grid-template-columns:28px 1fr auto; align-items:center; gap:4px 12px; padding:10px 10px; border-radius:14px; color:var(--ink); text-decoration:none; transition:background 150ms ease; }
-  @media (hover:hover) and (pointer:fine) { .top li a:hover { background:var(--accent-softer); } }
-  .top .rk { grid-row:span 2; width:28px; height:28px; display:grid; place-items:center; border-radius:9px; box-shadow:inset 0 0 0 2px var(--line); font-size:13px; font-weight:600; color:var(--muted); font-variant-numeric:tabular-nums; }
-  .top li:first-child .rk { background:var(--bad-soft); color:var(--bad); box-shadow:none; }
-  .top .nm { font-size:15px; font-weight:500; min-width:0; }
-  .top .nm small { margin-left:8px; padding:2px 8px; border-radius:999px; background:var(--accent-soft); color:var(--indigo); font-size:11px; font-weight:500; }
-  .top .ct { font-size:14px; font-weight:600; color:var(--bad); font-variant-numeric:tabular-nums; }
-  .top .bar { grid-column:2 / -1; height:6px; border-radius:999px; background:var(--accent-soft); overflow:hidden; }
-  .top .bar i { display:block; height:100%; width:var(--w); border-radius:999px; background:linear-gradient(90deg, #e58a92, var(--bad)); transform-origin:left; }
-  /* bars grow in one after another when the block shows up */
-  .js .top .bar i { transform:scaleX(0); }
-  .js .in .top .bar i { transform:none; transition:transform 900ms var(--ease-out); transition-delay:calc(250ms + var(--i) * 90ms); }
-  .top .empty { margin:auto 0; padding:28px 12px; text-align:center; color:var(--muted); font-size:14px; line-height:1.55; }
-  .top .empty b { display:block; color:var(--ink); font-size:16px; font-weight:500; margin-bottom:4px; }
-  .top .all { margin-top:auto; padding-top:12px; border-top:2px solid var(--line); display:flex; justify-content:space-between; color:var(--muted); font-size:13px; text-decoration:none; }
-  @media (hover:hover) and (pointer:fine) { .top .all:hover { color:var(--ink); } }
-
-  @media (prefers-reduced-motion: reduce) { .js .top .bar i, .js .in .top .bar i { transform:none; transition:none; } }
-  @media (max-width:760px) {
-    main { padding:22px 16px 56px; }
-    .greet { flex-direction:column; align-items:flex-start; }
-    .pick { grid-template-columns:1fr 1fr; }
-    .pc { min-height:0; }
-    .dash { grid-template-columns:1fr 1fr; }
-    .top { grid-column:1 / -1; grid-row:auto; }
-    .sc .v b { font-size:28px; }
-  }
-  @media (max-width:420px) { .pick { grid-template-columns:1fr; } }
-</style>
-<script>try { const s = JSON.parse(localStorage.getItem("settings")) || {}; for (const k in s) if (s[k]) document.documentElement.classList.add("set-" + k); } catch {}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;700&family=Newsreader:opsz,wght@6..72,500&family=Playfair+Display+SC:wght@700&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ccircle%20cx='50'%20cy='50'%20r='47'%20fill='%23ffe01b'%20stroke='%23231e15'%20stroke-width='5'/%3E%3Cg%20stroke='%23231e15'%20stroke-width='5'%20stroke-linejoin='round'%20stroke-linecap='round'%3E%3Cpath%20d='M22%2070%20C31%2067%2042%2068%2050%2073%20C58%2068%2069%2067%2078%2070'%20fill='none'/%3E%3Cpath%20d='M50%2037%20C42%2032%2031%2031%2024%2034%20V67%20C31%2064%2042%2065%2050%2070%20Z%20M50%2037%20C58%2032%2069%2031%2076%2034%20V67%20C69%2064%2058%2065%2050%2070%20Z'%20fill='%23fff'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="theme.css?v=44">
+<link rel="stylesheet" href="css/looks.css?v=15">
+<link rel="stylesheet" href="css/pages-b.css?v=5">
+<script src="head.js?v=7"></script>
 </head>
 <body>
-<main>
-  <div class="greet" data-reveal>
-    <div>
-      <h1 id="hello">Labas!</h1>
-    </div>
-  </div>
-
-  <div class="lbl" data-reveal><h2>Ką nori mokytis?</h2></div>
-  <div class="pick">
-    <a class="pc main-pick" href="rasyba.html" data-reveal style="--i:0"><h3><span class="gl" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3.5a2.1 2.1 0 0 1 3 3L8 18.5l-4.5 1 1-4.5z"/><path d="M14.5 6l3 3"/></svg></span>Rašyba</h3><p>Praleistos raidės, kartu ar skyrium.</p><span class="go">Pradėti</span></a>
-    <a class="pc" href="skyryba.html" data-reveal style="--i:1"><h3><span class="gl" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="9" r="2.8" fill="currentColor" stroke="none"/><path d="M10.7 9.5c0 4.4-2 7.4-5.2 9" stroke-width="2.2"/><circle cx="17.5" cy="7.5" r="1.8" fill="currentColor" stroke="none"/><circle cx="17.5" cy="15.5" r="1.8" fill="currentColor" stroke="none"/></svg></span>Skyryba</h3><p>Kableliai, brūkšniai ir dvitaškiai.</p><span class="go">Pradėti</span></a>
-    <a class="pc" href="test.html" data-reveal style="--i:2"><h3><span class="gl" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14" r="7.5"/><path d="M10 2.5h4M12 14l3-3M19 6l1.5-1.5"/></svg></span>Testas</h3><p>10 sakinių per 15 minučių, kaip egzamine.</p><span class="go">Laikyti</span></a>
-    <a class="pc" href="pratimai.html#kartu" data-reveal style="--i:4"><h3><span class="gl" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.2-2.9L3 3M15 9l6-6"/></svg></span>Kartu ar atskirai</h3><p>Kaip rašyti žodį – kartu ar atskirai?</p><span class="go">Pradėti</span></a>
-    <a class="pc" href="pratimai.html#rusis" data-reveal style="--i:5"><h3><span class="gl" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="18.5" r="2.5"/><circle cx="6" cy="5.5" r="2.5"/><circle cx="18" cy="5.5" r="2.5"/><path d="M6 8v2a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8M12 12v4"/></svg></span>Sakinio rūšis</h3><p>Vientisinis ar sudėtinis – ir koks?</p><span class="go">Pradėti</span></a>
-    <a class="pc" href="pratimai.html#kultura" data-reveal style="--i:6"><h3><span class="gl" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15.5l5.5-11 5.5 11M7.2 11.5h6.6"/><path d="M15 19l2 2 4-4"/></svg></span>Kalbos kultūra</h3><p>Virš šimto ar daugiau nei šimtas? Dažniausios klaidos iš tavo testų.</p><span class="go">Pradėti</span></a>
-  </div>
-
-  <div class="lbl" data-reveal><h2>Tavo pažanga</h2><span>Saugoma šioje naršyklėje</span></div>
-  <div class="dash" data-reveal>
-    <div class="sc"><div class="h">Laukia pataisymo</div><div class="v"><b id="dAct">–</b><span class="chipx" id="dActC"></span></div><a href="klaidos.html"><span><b>Taisyti</b> klaidas</span></a></div>
-    <div class="sc"><div class="h">Ištaisyta</div><div class="v"><b id="dFix">–</b><span class="chipx" id="dFixC"></span></div><a href="klaidos.html"><span>2 kartus iš eilės <b>teisingai</b></span></a></div>
-    <div class="top">
-      <h3>Dažniausios klaidos</h3>
-      <p>Taisyklės, kuriose suklydai daugiausia kartų</p>
-      <ol id="topList"></ol>
-      <a class="all" href="klaidos.html"><span><b>Visos</b> mano klaidos</span></a>
-    </div>
-  </div>
+<main class="home">
+  <section class="today">
+    <p class="big" id="today">Šiandien</p>
+    <p class="meta" id="todayMeta"></p>
+    <a class="btn primary go" id="go" href="rasyba.html">Tęsti</a>
+  </section>
+  <section class="stat st-streak" aria-label="Serija"><p>Serija</p><b id="stStreak">0</b><small id="stStreakTxt">dienų iš eilės</small></section>
+  <section class="stat st-week" aria-label="Ši savaitė"><p>Ši savaitė</p><ol id="stWeek"></ol></section>
+  <ul class="topics" id="topics">
+    <li><a href="rasyba.html" data-k="rasyba">Rašyba<span id="n-rasyba"></span></a></li>
+    <li><a href="skyryba.html" data-k="skyryba">Skyryba<span id="n-skyryba"></span></a></li>
+    <li><a href="pratimai.html#kartu" data-k="kartu">Kartu ar atskirai<span id="n-kartu"></span></a></li>
+    <li><a href="pratimai.html#rusis" data-k="rusis">Sakinio rūšis<span id="n-rusis"></span></a></li>
+    <li><a href="pratimai.html#kultura" data-k="kultura">Kalbos kultūra<span id="n-kultura"></span></a></li>
+    <li><a href="test.html" data-k="test">Testas<span id="n-test">15 min.</span></a></li>
+  </ul>
+  <section class="stat st-level" aria-label="Lygis"><p>Lygis <b id="stLvl">1</b></p><i class="stbar"><i id="stLvlBar"></i></i><small id="stLvlTxt"></small></section>
 </main>
-<script src="shell.js?v=20"></script>
-
-<script src="data.js?v=2"></script>
-<script src="skyryba-data.js?v=3"></script>
+<script src="game-core.js?v=2"></script>
+<script src="shell.js?v=29"></script>
+<script src="game.js?v=4"></script>
+<script src="data.js?v=4"></script>
+<script src="skyryba-data.js?v=4"></script>
+<script src="pratimai-data.js?v=4"></script>
 <script>
-const $ = id => document.getElementById(id);
-// set a number that motion.js counts up when it scrolls into view
-const num = (id, n) => { const el = $(id); el.dataset.count = n; el.textContent = n; };
+(() => {
+  const $ = id => document.getElementById(id);
+  const P = window.ltPlural || ((n, f) => f[2]);
+  const G = window.Game;
+  // Coming back from a practice page: reload so the counts are fresh, not from the page cache
+  addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
+  if (!G) return; // no game layer: the plain topic list still works
 
-// Coming back from a practice page: reload so counts are fresh, not from the page cache
-addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
+  const today = G.core.day();
+  const DONE_KEY = "daily-done", LAST_KEY = "last-topic";
+  const getLS = k => { try { return localStorage.getItem(k); } catch { return null; } };
+  const setLS = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+  // the page an item is played on (builder C's ?daily mode picks the run up there)
+  const pageOf = it => it.topic === "rasyba" ? "rasyba.html?daily" : it.topic === "skyryba" ? "skyryba.html?daily" : `pratimai.html?daily#${it.id.split(":")[1]}`;
+  const lastTopic = () => getLS(LAST_KEY) || "rasyba.html";
 
-try {
-  // wrong answers summed per rule type (both topics)
-  const byKey = {};
-  const add = (key, n) => { if (key) byKey[key] = (byKey[key] || 0) + n; };
-  const m = loadMistakes(), sm = skLoadMistakes();
-  for (const id in m) { const [si, k] = id.split(":").map(Number); if (!SENTENCES[si]) continue; const c = parse(SENTENCES[si])[k]?.cat; add(c && CATS[c] ? "r:" + c : "", m[id].wrong); }
-  for (const id in sm) { const [si, g] = id.split(":").map(Number); if (!SK_SENTENCES[si]) continue; const c = skParse(SK_SENTENCES[si]).gaps[g]?.cat; add(c && SK_CATS[c] ? "s:" + c : "", sm[id].wrong); }
-  const nameOf = k => k[0] === "r" ? CATS[k.slice(2)].name : SK_CATS[k.slice(2)].name;
+  const n = (k, forms) => `${k} ${P(k, forms)}`;
+  // the count gets Mailchimp's yellow marker box: "Šiandien [10] sakinių"
+  const big = t => { const el = $("today"), m = t.match(/^(\D*)(\d+)(.*)$/); if (!m) { el.textContent = t; return; } const k = document.createElement("mark"); k.textContent = m[2]; el.replaceChildren(m[1], k, m[3]); };
+  const SAK = ["sakinys", "sakiniai", "sakinių"];
+  const exam = G.nearestExam();
+  const examTxt = exam ? (exam.days ? `${exam.name} po ${exam.days} d.` : `${exam.name} šiandien`) : "";
+  const meta = parts => [parts.filter(Boolean).join(", "), examTxt].filter(Boolean).join(", ");
+  const counts = c => [c.review && n(c.review, ["kartojimas", "kartojimai", "kartojimų"]), c.mistakes && n(c.mistakes, ["klaida", "klaidos", "klaidų"]), c.new && n(c.new, ["naujas", "nauji", "naujų"])];
 
-  const active = Object.keys(m).length + Object.keys(sm).length;
-  const fixed = Object.keys(loadMistakes(FIXED_KEY)).length + Object.keys(skLoadMistakes(SK_FIXED_KEY)).length;
-  num("dAct", active);
-  num("dFix", fixed);
-  if (!active && fixed) $("dActC").textContent = "švaru";
-  if (active) { $("dActC").className = "chipx bad"; $("dActC").textContent = "reikia taisyti"; }
-  if (active + fixed) $("dFixC").textContent = `${Math.round(fixed / (active + fixed) * 100)} % visų`;
+  // ---- app.html?done: the daily run was finished on a practice page ----
+  const params = new URLSearchParams(location.search);
+  let run = G.loadRun();
+  // (also when the run ended but the page never got ?done, e.g. the last page was closed and the home opened by hand)
+  if (params.has("done") || (run && run.pos >= run.items.length && !run.counted)) {
+    if (params.has("done")) history.replaceState(null, "", "app.html");
+    if (run && run.items.length && run.pos >= run.items.length && !run.counted) {
+      const xp0 = Number(run.xp0) || 0;
+      G.finishSet();
+      run = { ...run, counted: true, gained: Math.max(0, G.read().game.xp - xp0) };
+      G.saveRun(run);
+      setLS(DONE_KEY, today);
+    }
+    if (run && run.counted) {
+      const g = window.gameState?.();
+      $("today").textContent = `Atlikta. +${run.gained || 0} XP`;
+      $("todayMeta").textContent = g ? [g.streak ? n(g.streak, ["diena", "dienos", "dienų"]) + " iš eilės" : "", `${g.level.n} lygis`].filter(Boolean).join(", ") : "";
+      $("go").href = lastTopic();
+      fill(); stats();
+      return;
+    }
+  }
 
-  // most common mistakes: top 5 rule types by wrong answers
-  const top = Object.entries(byKey).sort((a, b) => b[1] - a[1]).slice(0, 5), most = top[0]?.[1] || 1;
-  $("topList").innerHTML = !top.length
-    ? `<li class="empty"><b>Klaidų dar nėra</b>Kai suklysi, čia atsiras taisyklės, kurias verta pakartoti.</li>`
-    : top.map(([k, n], i) => `<li><a href="klaidos.html${k[0] === "s" ? "#skyryba" : ""}">
-        <span class="rk">${i + 1}</span>
-        <span class="nm">${esc(nameOf(k))}<small>${k[0] === "r" ? "Rašyba" : "Skyryba"}</small></span>
-        <span class="ct">${n}×</span>
-        <span class="bar"><i style="--w:${Math.max(n / most * 100, 6)}%; --i:${i}"></i></span></a></li>`).join("");
-} catch {}
+  // ---- the big line + Tęsti ----
+  const open = run && !run.counted && run.pos < run.items.length;
+  const doneToday = getLS(DONE_KEY) === today || (run && run.counted);
+  let set = null;
+  if (open) {
+    const rest = run.items.slice(run.pos), c = { review: 0, mistakes: 0, new: 0 };
+    rest.forEach(it => c[it.kind === "mistake" ? "mistakes" : it.kind === "review" ? "review" : "new"]++);
+    big(`Liko ${n(rest.length, SAK)}`);
+    $("todayMeta").textContent = meta(counts(c));
+    $("go").href = pageOf(run.items[run.pos]);
+  } else if (!doneToday && (set = G.dailySet()).items.length) {
+    big(`Šiandien ${n(set.items.length, SAK)}`);
+    $("todayMeta").textContent = meta(counts(set.counts));
+    $("go").href = pageOf(set.items[0]);
+  } else {
+    $("today").textContent = "Šiandienos rinkinys atliktas";
+    $("todayMeta").textContent = examTxt;
+    $("go").href = lastTopic();
+  }
+  $("go").addEventListener("click", e => {
+    if (open || !set) return; // resume / last topic: the link is enough
+    e.preventDefault();
+    G.saveRun({ items: set.items, pos: 0, results: [], xp0: G.read().game.xp });
+    location.href = pageOf(set.items[0]);
+  });
+  fill();
+
+  // ---- bento stats (shown in the Naktis look): streak, nearest exam, this week's active days, level ----
+  function stats() {
+    try {
+      const g = window.gameState?.(); if (!g) return;
+      $("stStreak").textContent = g.streak;
+      $("stStreakTxt").textContent = (P(g.streak, ["diena", "dienos", "dienų"])) + " iš eilės";
+      // Naktis: the big card counts down to the exam
+      if (exam && document.documentElement.classList.contains("look-naktis")) {
+        const el = $("today"), b = document.createElement("b"), was = el.textContent.trim();
+        b.className = "cd"; b.textContent = exam.days;
+        if (exam.days) el.replaceChildren(`Iki ${exam.name} liko`, document.createElement("br"), b, " d."); else el.textContent = `${exam.name} šiandien`;
+        $("todayMeta").textContent = was; // the set status ("Šiandien 10 sakinių", "Liko 3...", "Atlikta...") moves under the countdown
+      }
+      const days = new Set(G.read().game.days || []), d0 = new Date(today + "T12:00:00"), wd = (d0.getDay() + 6) % 7;
+      const L = ["Pr", "An", "Tr", "Kt", "Pn", "Še", "Se"];
+      $("stWeek").innerHTML = L.map((t, i) => { const d = new Date(d0); d.setDate(d0.getDate() - wd + i); const k = G.core.day(d);
+        return `<li class="${days.has(k) ? "on" : ""}${i === wd ? " now" : ""}${i > wd ? " later" : ""}"><span></span>${t}</li>`; }).join("");
+      $("stLvl").textContent = g.level.n;
+      $("stLvlBar").style.width = Math.round(100 * g.level.into / g.level.per) + "%";
+      $("stLvlTxt").textContent = `${g.xp} XP, iki kito lygio ${g.level.per - g.level.into}`;
+    } catch {}
+  }
+  stats();
+
+  // ---- topic rows: "solved / total", or "N kartoti" in pink when reviews are due ----
+  function fill() {
+    try {
+      const st = G.read(), g = st.game;
+      const totals = {
+        rasyba: SENTENCES.reduce((s, x) => s + parse(x).filter(p => p.t === undefined).length, 0),
+        // "no mark here" gaps aren't points, so they don't count towards the total
+        skyryba: SK_SENTENCES.reduce((s, x) => s + skParse(x).gaps.filter(y => !y.def).length, 0),
+      };
+      for (const m of ["kartu", "rusis", "kultura"]) totals[m] = PR_MODES[m]?.items.length || 0;
+      const real = (k, id) => { if (k !== "skyryba") return true; const [si, gi] = id.split(":").map(Number); return !!SK_SENTENCES[si] && !skParse(SK_SENTENCES[si]).gaps[gi]?.def; };
+      // due reviews per row, only for ids that still exist
+      const pools = G.pools(), due = {};
+      const rowOf = id => id[0] === "r" ? "rasyba" : id[0] === "s" ? "skyryba" : id.split(":")[1];
+      for (const t in pools) for (const id of pools[t]) if (st.reviews[id] && G.core.isDue(st.reviews[id], today)) due[rowOf(id)] = (due[rowOf(id)] || 0) + 1;
+      for (const k in totals) {
+        const el = $("n-" + k);
+        if (due[k]) { el.textContent = `${due[k]} kartoti`; el.className = "due"; continue; }
+        const done = Math.min(Object.keys(g.done[k] || {}).filter(id => real(k, id)).length, totals[k]);
+        el.textContent = `${done} / ${totals[k]}`;
+      }
+      const best = G.tests().best;
+      if (best) $("n-test").textContent = `geriausias ${best.score} / ${best.max}`;
+    } catch {}
+  }
+})();
 </script>
-<script src="motion.js?v=11"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="auth-config.js"></script><script defer src="auth.js?v=5"></script>
+<script src="motion.js?v=12"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="auth-config.js"></script><script defer src="auth.js?v=7"></script>
 <script src="hyphen.js?v=2"></script>
-<script src="dev.js"></script>
+<script src="dev.js?v=3"></script>
 </body>
 </html>

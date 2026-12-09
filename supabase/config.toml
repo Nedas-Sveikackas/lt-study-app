@@ -1,0 +1,6 @@
+# Only what this file declares is pushed (supabase config push). Email links point to the live site.
+project_id = "foaeqcqnxxoucmyprfdi"
+
+[auth]
+site_url = "https://lt-study-app.vercel.app"
+additional_redirect_urls = ["https://lt-study-app.vercel.app/**", "http://127.0.0.1:5577/**", "http://localhost:5577/**"]

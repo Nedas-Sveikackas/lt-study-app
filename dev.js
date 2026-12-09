@@ -12,6 +12,19 @@
   const blank = () => ({ vars: {}, styles: [], texts: [], note: "" });
   const load = () => { try { return Object.assign(blank(), JSON.parse(localStorage.getItem(KEY))); } catch { return blank(); } };
   let data = load();
+  // saved theme overrides for a var theme.css no longer has (a redesign renamed or dropped it) would hide the new look: drop them
+  try {
+    const live = new Set();
+    for (const sh of document.styleSheets) {
+      if (!sh.href || !/\/theme\.css(\?|$)/.test(sh.href)) continue;
+      for (const r of sh.cssRules) if (r.selectorText === ":root") for (const p of r.style) if (p.startsWith("--")) live.add(p);
+    }
+    const stale = live.size ? Object.keys(data.vars).filter(n => !live.has(n)) : [];
+    if (stale.length) {
+      stale.forEach(n => delete data.vars[n]);
+      localStorage.setItem(KEY, JSON.stringify(data));
+    }
+  } catch {}
   const e = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
   const clean = s => String(s).replace(/­/g, "").replace(/\s+/g, " ").trim();
   const mine = c => c.page === "*" || c.page === page;
@@ -47,7 +60,7 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch {} apply(); badge(); };
 
   // ---- helpers ----
-  const STATE = new Set(["on", "open", "ok", "bad", "set", "cur", "done", "fixed", "peek", "collapsed", "in", "out", "ready", "alert", "cut", "empty", "fixing", "low", "has-auth", "js", "locked"]);
+  const STATE = new Set(["on", "open", "ok", "bad", "set", "cur", "done", "fixed", "rail", "fly", "in", "out", "ready", "alert", "cut", "empty", "fixing", "low", "has-auth", "js", "locked", "dup", "dash", "extra"]);
   function selOf(el) {
     const path = [];
     for (let n = el; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {

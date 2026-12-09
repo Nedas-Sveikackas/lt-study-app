@@ -67,17 +67,17 @@ function roundUpdate() {
     const f = round.fix, n = f.queue.length;
     document.getElementById("progress").innerHTML =
       `<span>Taisymas ${Math.min(f.pos + 1, n)} / ${n}</span><i style="width:${Object.keys(f.done).length / n * 100}%"></i>`;
-    document.getElementById("next").textContent = f.pos >= n - 1 ? "Baigti taisymą" : "Kitas sakinys";
+    document.getElementById("next").textContent = f.pos >= n - 1 ? "Baigti taisymą" : "Kitas";
     return;
   }
   const it = round.items[round.pos];
-  const mode = !it ? "" : " – peržiūra";
+  const mode = !it ? "" : `<span class="pmode">peržiūra</span>`;
   document.getElementById("progress").innerHTML =
     `<span>Sakinys ${round.pos + 1} / ${round.size}${mode}</span><i style="width:${roundCount() / round.size * 100}%"></i>`;
-  document.getElementById("next").textContent = roundNextOpen() === -1 ? "Rezultatai" : "Kitas sakinys";
+  document.getElementById("next").textContent = roundNextOpen() === -1 ? "Rezultatai" : "Kitas";
 }
 
-// "Kitas sakinys" → the next unsolved sentence, or the summary when all are solved
+// "Kitas" → the next unsolved sentence, or the summary when all are solved
 function roundNext() {
   if (round.fix) {
     if (++round.fix.pos < round.fix.queue.length) { round.onFix(round.fix.queue[round.fix.pos]); roundUpdate(); }
@@ -100,6 +100,7 @@ function roundFix(queue) {
 function roundNew() { roundStart(round.sizeFn, round.fixHref, round.pick, round.onFix, round.onEmpty); roundGo(0); }
 
 function roundFixSummary() {
+  window.Game?.finishSet();
   const f = round.fix, done = Object.values(f.done);
   // Total score of the test = right on the first try + fixed afterwards
   round.fixGood = (round.fixGood || 0) + done.reduce((s, x) => s + x.good, 0);
@@ -129,6 +130,7 @@ function roundFixSummary() {
 }
 
 function roundSummary() {
+  window.Game?.finishSet();
   const items = round.items.filter(Boolean);
   const good = items.reduce((s, x) => s + x.good, 0), total = items.reduce((s, x) => s + x.total, 0);
   const pct = total ? Math.round(good / total * 100) : 100;
@@ -148,10 +150,29 @@ function roundSummary() {
     </div>`;
   // Right answers were shown after each check; the full list comes after fixing
   document.getElementById("result").innerHTML = canFix
-    ? `<div class="hint">Kai kuriuose sakiniuose buvo klaidų. Pataisyk jas – tada pamatysi galutinį rezultatą.</div>`
+    ? `<div class="hint">Kai kuriuose sakiniuose buvo klaidų. Pataisyk jas, tada pamatysi galutinį rezultatą.</div>`
     : wrong.length ? `<div class="score">Klaidos šiame raunde</div>` + wrong.map(x => x.mistakesHtml).join("")
     : `<div class="allok">Be klaidų!</div>`;
   document.getElementById("newRound").onclick = roundNew;
   if (canFix) document.getElementById("fixRound").onclick = () => roundFix(items.map(x => x.redo).filter(Boolean));
   scrollTo(0, 0);
 }
+
+// Phone keyboard open (the visual viewport shrinks a lot while a blank has focus): html.kb puts the
+// sticky Tikrinti / Kitas row back into the flow so it never covers the blank (css/pages-c.css).
+(() => {
+  const vv = window.visualViewport;
+  if (!vv) return;
+  let full = Math.max(innerHeight, vv.height);
+  const typing = () => { const a = document.activeElement; return !!a && a.tagName === "INPUT" && !a.readOnly; };
+  const sync = () => {
+    if (!typing()) full = Math.max(full, innerHeight, vv.height);
+    // a keyboard takes well over a quarter of the screen; iOS shrinks only the visual viewport, Android both
+    const kb = typing() && vv.height < full * 0.75;
+    document.documentElement.classList.toggle("kb", kb);
+  };
+  vv.addEventListener("resize", sync);
+  addEventListener("orientationchange", () => { full = 0; setTimeout(sync, 300); });
+  document.addEventListener("focusin", () => setTimeout(sync, 50));
+  document.addEventListener("focusout", () => setTimeout(sync, 50));
+})();
