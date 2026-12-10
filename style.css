@@ -1,0 +1,147 @@
+/* Kalbėjimas Žiniuonio išvaizda: tos pačios spalvos, šriftai ir mygtukai kaip kituose puslapiuose (theme.css + css/looks.css).
+   Viskas apribota .kalb, kad nepaliestų Žiniuonio meniu juostos. */
+/* Rubik (SIL OFL, fonts/OFL-Rubik.txt), tik skaitmenys ir dvitaškis (6 KB): apvalesni laikrodžio skaičiai */
+@font-face { font-family: Rubik; src: url(fonts/Rubik-digits.woff2) format("woff2"); font-weight: 300 900; font-display: swap; }
+[hidden] { display: none !important; }
+
+.kalb { max-width: 760px; margin: 0 auto; padding: 24px 24px 48px; }
+.kalb > section { margin-bottom: 24px; }
+.kalb h2 { margin: 8px 0 12px; }
+
+/* laikrodžio juosta prilimpa po Žiniuonio viršutine juosta */
+.kbar { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: center;
+  position: sticky; top: var(--tbar, 0px); z-index: 3; background: var(--bg);
+  margin: 0 -24px 16px; padding: 8px 24px; border-bottom: 1px solid var(--line); }
+.kbar h1 { margin: 0; }
+
+#clock { display: flex; align-items: baseline; gap: 8px; }
+#clock-label, #extra { font-size: var(--fs-s); color: var(--muted); font-variant-numeric: tabular-nums; }
+#extra[hidden] { display: none; }
+#timer { display: inline-block; font-family: Rubik, var(--font); font-weight: 500; font-size: 30px; font-variant-numeric: tabular-nums; transition: color .2s; }
+#timer .d { display: inline-block; width: .6em; text-align: center; }
+#timer .c { display: inline-block; padding: 0 .04em; }
+#timer.low { color: var(--bad); font-weight: 700; }
+#timer.rolling { transition: none; opacity: .85; }
+#timer.shake { animation: shake .4s ease-out; }
+@keyframes shake { 0%, 100% { transform: translateX(0) rotate(0); } 20% { transform: translateX(-4px) rotate(-3deg); }
+  40% { transform: translateX(4px) rotate(3deg); } 60% { transform: translateX(-3px) rotate(-2deg); } 80% { transform: translateX(2px) rotate(1deg); } }
+/* kratymą mokinys paprašė aiškiai, todėl jis rodomas ir su „mažiau judesio“ */
+html.set-calm #timer.shake { animation: shake .4s ease-out !important; }
+
+/* mygtukai: Žiniuonio piliulės. pagrindinis = akcento spalva, .plain = kontūras */
+.kalb button:not(.pen), .kalb a.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 0 24px; margin: 0;
+  border: 1px solid var(--accent-edge); border-radius: var(--pill); background: var(--accent); color: var(--accent-ink);
+  font: 700 15px/1.2 var(--font); text-decoration: none; cursor: pointer;
+  transition: background 200ms ease, border-color 200ms ease, transform 120ms var(--ease-out, ease-out);
+}
+.kalb button.plain, .kalb a.btn { background: transparent; border-color: var(--ink); color: var(--ink); }
+.kalb button:disabled { opacity: .45; cursor: default; }
+.kalb button:not(.pen):not(:disabled):active, .kalb a.btn:active { transform: scale(.97); }
+@media (hover: hover) and (pointer: fine) {
+  .kalb button:not(.pen):not(.plain):not(:disabled):hover { background: var(--accent-hover); }
+  .kalb button.plain:not(:disabled):hover, .kalb a.btn:hover { background: var(--sel); }
+}
+.row, .kfoot { display: flex; flex-wrap: wrap; gap: 10px; }
+.row { margin: 12px 0; }
+.kfoot { padding: 8px 0 0; }
+
+/* laukai */
+.kalb textarea, .kalb select, #join input {
+  width: 100%; font: inherit; color: var(--ink); background: var(--card);
+  border: 1px solid var(--line); border-radius: var(--r-sm); padding: 10px 12px;
+}
+.kalb textarea { min-height: 140px; line-height: 1.5; }
+.kalb select { min-height: 48px; max-width: 100%; flex: 1 1 260px; }
+.kalb textarea:focus, .kalb select:focus, #join input:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+.kalb label { display: block; margin-top: 12px; }
+
+/* tekstai */
+.lead { font-size: var(--fs-l); line-height: 1.35; margin: 8px 0 16px; text-wrap: pretty; }
+.small { font-size: var(--fs-s); color: var(--muted); }
+#question { font-family: var(--serif); font-size: var(--fs-l); line-height: 1.3; }
+.note { border-left: 3px solid var(--accent); padding-left: 12px; }
+.note strong, .short strong { color: var(--ink); }
+ul.short { padding-left: 0; list-style: none; margin: 8px 0; }
+ul.short li { margin: 4px 0; }
+ul.note.short { padding-left: 12px; }
+.warn { border-left: 3px solid var(--bad); padding-left: 12px; font-weight: 600; }
+.hint { border-left: 3px solid var(--accent); padding-left: 12px; }
+.said { font-style: italic; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* įvertinimo kortelė: kaip Žiniuonio kortelės */
+#card { background: var(--card); border-radius: var(--r-lg); padding: 24px; margin-bottom: 16px; }
+.score { font-family: var(--serif); font-size: 44px; font-weight: 500; line-height: 1.1; margin: 0; color: var(--ink); font-variant-numeric: tabular-nums; }
+.crit { padding-left: 0; list-style: none; }
+.crit li { border-top: 1px solid var(--line); padding: 10px 0; }
+.crit-head { display: flex; justify-content: space-between; gap: 12px; }
+.crit-head strong { white-space: nowrap; }
+.crit p { margin: 4px 0 0; }
+.quote { border-left: 3px solid var(--lilac, var(--accent)); padding-left: 12px; margin: 10px 0; }
+.quote p { margin: 2px 0; }
+
+/* žymimi langeliai */
+.check { display: flex; gap: 10px; align-items: center; min-height: 48px; }
+.check input { width: 22px; height: 22px; accent-color: var(--accent); }
+.plan { list-style: none; padding: 0; margin: 0; }
+.plan .check { margin: 0; }
+.plan label:has(input:checked) { opacity: .6; text-decoration: line-through; }
+
+/* istorija */
+.chart { display: flex; align-items: flex-end; gap: 6px; height: 140px; border-bottom: 1px solid var(--line); }
+.chart .col { flex: 1 1 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 0; }
+.chart .bar { width: 100%; max-width: 40px; background: var(--accent); border-radius: 6px 6px 0 0; }
+.hist { list-style: none; padding: 0; }
+.hist li { margin: 8px 0; }
+.kalb .hist button { width: 100%; display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: space-between; text-align: left;
+  min-height: 56px; padding: 10px 18px; border-radius: var(--r); background: var(--card); border-color: var(--card); color: var(--ink); font-weight: 500; }
+.hist button strong { flex: 1 1 100%; }
+
+/* DUK ir pasiruošimas */
+#faq details { border-top: 1px solid var(--line); padding: 8px 0; }
+#faq summary, #prep summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+#prep { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 4px; }
+#prep textarea[readonly] { background: transparent; border-style: dashed; }
+
+/* žymekliai: prilimpa po laikrodžio juosta */
+#pens { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; position: sticky; top: var(--head, 64px); background: var(--bg); padding: 6px 0; z-index: 2; }
+.pen { display: inline-grid; place-items: center; width: 48px; min-height: 48px; padding: 0; cursor: pointer;
+  border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--card); color: var(--ink); }
+.pen[data-pen="y"] { --c: #ffd43b; } .pen[data-pen="g"] { --c: #51cf66; }
+.pen[data-pen="p"] { --c: #f783ac; } .pen[data-pen="b"] { --c: #4dabf7; }
+.pen svg { width: 28px; height: 28px; fill: var(--c, none); stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pen.tool:disabled { opacity: .35; cursor: default; }
+#undo { margin-left: 8px; }
+.pen[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 2px; }
+#text { font-size: 17px; line-height: 1.65; }
+#text.marking { cursor: text; }
+mark { color: #111; border-radius: 3px; padding: 0 1px; }
+mark.m-y { background: #ffe066; } mark.m-g { background: #8ce99a; }
+mark.m-p { background: #faa2c1; } mark.m-b { background: #91c8ff; }
+
+/* prisijungimas prie klasės */
+#join input { display: block; max-width: 360px; min-height: 48px; margin: 4px 0 12px; }
+#join-code { text-transform: uppercase; letter-spacing: .12em; }
+#who { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+@media (max-width: 900px) {
+  /* telefone apačioje Žiniuonio meniu juosta: mygtukai neturi likti po ja */
+  .kalb { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 640px) {
+  .kalb { padding: 16px 16px calc(80px + env(safe-area-inset-bottom)); }
+  .kbar { margin: 0 -16px 12px; padding: 8px 16px; }
+  .kbar h1 { font-size: 24px; }
+  #timer { font-size: 26px; }
+  #card { padding: 20px; }
+  .kalb .row > button, .kalb .kfoot > button { flex: 1 1 auto; }
+}
+@media (max-width: 420px) { #pens { gap: 3px; } .pen { width: 44px; min-height: 44px; } #undo { margin-left: 0; } }
+/* mokytojo puslapyje laikrodžio nėra: antraštė nelimpa */
+.kalb:not(:has(#clock)) .kbar { position: static; }
+/* telefone antraštė paslėpta (ją rodo viršutinė juosta): be laikrodžio juosta tuščia, tad jos nerodom */
+@media (max-width: 900px) { .kbar:has(h1.dup):has(#clock[hidden]) { display: none; } }
+/* kai kas nors paslenka į vaizdą, jis nelieka po prilipusiomis juostomis */
+html:has(.kalb) { scroll-padding-top: calc(var(--head, 0px) + 56px); }

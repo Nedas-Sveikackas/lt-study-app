@@ -62,7 +62,7 @@
     KEYS.forEach(k => write(k, out[k]));
     await push();
     // not on the login page: a reload there would drop a password-reset link before login.js reads it
-    if (sig(out) !== sig(local) && !document.getElementById("lForm")) location.reload();
+    if (sig(out) !== sig(local) && !document.getElementById("lForm") && !document.querySelector(".kalb")) location.reload();
   }
 
   const slot = document.getElementById("authSlot");
@@ -134,5 +134,6 @@
     if (user && user.id !== was) setTimeout(pull, 0);
   });
   // Back after logging out can bring an app page out of the browser cache with the old profile menu: reload it
-  addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
+  // not on Kalbėjimas: a reload there would drop a typed class code or a running exam
+  addEventListener("pageshow", e => { if (e.persisted && !document.querySelector(".kalb")) location.reload(); });
 })();

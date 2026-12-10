@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalbėjimas · Žiniuonis</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ccircle%20cx='50'%20cy='50'%20r='47'%20fill='%23ffe01b'%20stroke='%23231e15'%20stroke-width='5'/%3E%3Cg%20stroke='%23231e15'%20stroke-width='5'%20stroke-linejoin='round'%20stroke-linecap='round'%3E%3Cpath%20d='M22%2070%20C31%2067%2042%2068%2050%2073%20C58%2068%2069%2067%2078%2070'%20fill='none'/%3E%3Cpath%20d='M50%2037%20C42%2032%2031%2031%2024%2034%20V67%20C31%2064%2042%2065%2050%2070%20Z%20M50%2037%20C58%2032%2069%2031%2076%2034%20V67%20C69%2064%2058%2065%2050%2070%20Z'%20fill='%23fff'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="theme.css?v=45">
+<link rel="stylesheet" href="css/looks.css?v=16">
+<link rel="stylesheet" href="style.css?v=3">
+<script src="head.js?v=7"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500&display=swap">
+</head>
+<body>
+<main class="kalb">
+<header class="kbar">
+  <h1>Kalbėjimas</h1>
+  <div id="clock" hidden><span id="clock-label"></span> <span id="timer" role="timer" aria-labelledby="clock-label"></span><span id="extra" hidden title="Po monologo dar 5 min. klausimams">+5</span></div>
+</header>
+  <section id="offline" hidden>
+  <p class="lead">Kalbėjimas veikia tik klasės kompiuteryje.</p>
+  <p class="note">Čia nėra serverio, kuris klauso ir vertina. Paprašyk mokytojo nuorodos arba atsidaryk jį klasėje.</p>
+</section>
+<section id="join" hidden>
+    <h2>Prisijunk prie klasės</h2>
+    <p>Kodą tau duos mokytojas. Prisijungęs matysi tik savo rezultatus, o mokytojas matys visų klasės mokinių.</p>
+    <form id="join-form" novalidate>
+      <label for="join-code">Klasės kodas</label>
+      <input id="join-code" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Pvz. K7P3QX">
+      <label for="join-name">Tavo vardas</label>
+      <input id="join-name" maxlength="40" autocomplete="given-name" placeholder="Vardas ir pavardės raidė">
+      <p id="join-msg" class="warn" aria-live="polite" hidden></p>
+      <div class="row">
+        <button type="submit" id="join-ok">Prisijungti</button>
+        <button type="button" id="join-back" class="plain" hidden>Atgal</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="consent" hidden>
+    <h2>Prieš pradedant</h2>
+    <ul class="short">
+      <li><strong>Garsas niekur nesaugomas.</strong> Jis paverčiamas tekstu šiame kompiuteryje.</li>
+      <li>Tavo atsakymų tekstas ir kalbėjimo laikai siunčiami „Claude“ (Anthropic, JAV) klausimams kurti ir vertinti.</li>
+      <li>Klausimų tekstas siunčiamas „Google“, kad būtų perskaitytas balsu. Jame gali būti ir tavo žodžių.</li>
+      <li id="consent-who">Pažymėjus žemiau, rezultatai saugomi šiame kompiuteryje. <strong>Kiti šio kompiuterio naudotojai mato tuos pačius rezultatus.</strong></li>
+      <li>Paskutinis atsakymas visada lieka naršyklėje. Viską ištrina mygtukas „Ištrinti viską“.</li>
+      <li>Jaunesnis nei 14 m.? Paklausk tėvų.</li>
+    </ul>
+    <label class="check"><input type="checkbox" id="consent-save"> Saugoti mano rezultatus šiame kompiuteryje</label>
+    <div class="row"><button id="consent-ok">Sutinku ir tęsiu</button></div>
+  </section>
+
+  <section id="history" hidden>
+    <h2>Mano rezultatai</h2>
+    <div id="hist-body"></div>
+  </section>
+
+  <section id="start">
+    <p class="lead"><strong>25 min.</strong> pasiruošti, <strong>5 min.</strong> kalbėti, <strong>5 min.</strong> atsakyti į klausimus. Kaip tikrame egzamine.</p>
+    <ul class="note short">
+      <li><strong>Balas yra praktika, ne tikras.</strong></li>
+      <li>Balsas gali blogai kirčiuoti, kirčių iš jo nesimokyk.</li>
+      <li>Garsas nesaugomas. <span id="save-state"></span></li>
+      <li>Kol kas veikia tik šiame kompiuteryje.</li>
+      <li id="svc"></li>
+    </ul>
+    <p id="who" hidden><span id="who-text"></span> <button id="leave" class="plain">Atsijungti</button></p>
+    <p id="usage-warn" class="warn" hidden></p>
+    <div class="row">
+      <button data-course="A">A kursas, atsitiktinis tekstas</button>
+      <button data-course="B">B kursas, atsitiktinis tekstas</button>
+    </div>
+    <label for="pick">Arba pasirink tekstą</label>
+    <div class="row">
+      <select id="pick"></select>
+      <button id="go" class="plain">Pradėti su šiuo tekstu</button>
+    </div>
+    <div class="row">
+      <button id="last" class="plain" hidden>Paskutinis atsakymas</button>
+      <button id="hist-btn" class="plain">Mano rezultatai</button>
+      <button id="privacy-btn" class="plain">Privatumas</button>
+      <a class="btn plain" id="teacher-link" href="teacher.html">Mokytojui</a>
+    </div>
+    <div id="faq">
+    <h2>Dažni klausimai</h2>
+    <details><summary>Ar šis balas tikras?</summary><p>Ne, tai praktika. Tikrame egzamine vertina du žmonės.</p></details>
+    <details><summary>Ko dirbtinis intelektas negali įvertinti?</summary><p>Kirčių, tarimo, intonacijos, gestų. Jis gauna tik tekstą.</p></details>
+    <details><summary>Kodėl mano žodžiai užrašyti ne taip, kaip sakiau?</summary><p>Atpažinimas kartais klysta arba pats „pataiso“ klaidą.</p></details>
+    <details><summary>Kur keliauja mano balsas?</summary><p>Garsas neišsaugomas, tekstu paverčiamas šiame kompiuteryje. Tekstas eina „Claude“ (vertinimui) ir „Google“ (balsui).</p></details>
+    <details><summary>Ar mano rezultatai saugomi?</summary><p>Tik jei sutinki, ir tik šiame kompiuteryje. Paskutinis atsakymas visada lieka naršyklėje. Ištrinti gali bet kada.</p></details>
+    <details><summary>Kiek tai kainuoja?</summary><p>Tau nieko. Vienas bandymas kainuoja kelis centus.</p></details>
+    <details><summary>Iš kur tekstai?</summary><p>Tikros NŠA 2023–2026 m. užduotys. Šaltinis po tekstu.</p></details>
+    <details><summary>Kuo skiriasi A ir B kursas?</summary><p>A tekstai ilgesni, vertinama griežčiau. Rinkis savo egzamino kursą.</p></details>
+    <details><summary>Kodėl neatsirado įvertinimo kortelė?</summary><p>Dažniausiai kalbėjai per trumpai. Spausk „Vertinti dar kartą“.</p></details>
+    <details><summary>Kas tai sukūrė?</summary><p>Du vienuoliktokai. Bandomoji versija, mokytojas dar netikrino.</p></details>
+    </div>
+  </section>
+
+  <section id="task" hidden>
+    <p id="wake-hint" class="small hint" hidden>Neleisk ekranui užgesti, kitaip įrašas gali nutrūkti.</p>
+    <h2 id="title"></h2>
+    <div id="pens" role="toolbar" aria-label="Žymekliai">
+      <button class="pen" data-pen="y" aria-label="Geltonas žymeklis" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg></button>
+      <button class="pen" data-pen="g" aria-label="Žalias žymeklis" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg></button>
+      <button class="pen" data-pen="p" aria-label="Rožinis žymeklis" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg></button>
+      <button class="pen" data-pen="b" aria-label="Mėlynas žymeklis" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg></button>
+      <button class="pen erase plain" data-pen="x" aria-label="Trintukas" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21"/><path d="m5.082 11.09 8.828 8.828"/></svg></button>
+      <button id="undo" class="pen tool plain" aria-label="Atšaukti" title="Atšaukti (Ctrl+Z)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/></svg></button>
+      <button id="redo" class="pen tool plain" aria-label="Grąžinti" title="Grąžinti (Ctrl+Y)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13"/></svg></button>
+    </div>
+    <div id="text"></div>
+    <p id="source" class="small"></p>
+    <h3>Klausimai aptarimui</h3>
+    <ol id="questions"></ol>
+    <details id="prep" open>
+      <summary>Užrašai pasiruošimui</summary>
+      <label for="notes" class="sr">Užrašai</label>
+      <textarea id="notes" rows="6" placeholder="Pagrindinė mintis, autoriaus argumentai, tavo pavyzdžiai…"></textarea>
+      <h3 id="plan-title">Atsakymo planas</h3>
+      <ul id="plan" class="plan" aria-labelledby="plan-title">
+        <li><label class="check"><input type="checkbox"> Autorius (pavarde) ir žanras</label></li>
+        <li><label class="check"><input type="checkbox"> Pavadinimas ir ką jis reiškia</label></li>
+        <li><label class="check"><input type="checkbox"> Tema ir problema</label></li>
+        <li><label class="check"><input type="checkbox"> Meninė raiška ir ką ji reiškia</label></li>
+        <li><label class="check"><input type="checkbox"> Pabaiga ir pagrindinė mintis</label></li>
+        <li><label class="check"><input type="checkbox"> Tavo nuomonė</label></li>
+        <li><label class="check"><input type="checkbox"> Kūrinys su autoriumi</label></li>
+        <li><label class="check"><input type="checkbox"> Apibendrinimas</label></li>
+      </ul>
+    </details>
+  </section>
+
+  <section id="talk" hidden>
+    <p id="question" aria-live="polite"></p>
+    <button id="replay" class="plain" hidden>Pakartoti klausimą</button>
+    <p id="status" aria-live="polite"></p>
+  </section>
+
+  <section id="log" hidden>
+    <div id="card" hidden>
+      <h2>Įvertinimas</h2>
+      <div id="card-body" aria-live="polite"></div>
+      <button id="regrade" class="plain" hidden>Vertinti dar kartą</button>
+    </div>
+    <h2>Tavo atsakymų tekstas</h2>
+    <p class="small">Atpažinimas gali klysti.</p>
+    <div id="turns"></div>
+  </section>
+<footer class="kfoot">
+  <button id="primary" hidden></button>
+  <button id="stop" class="plain" hidden>Baigti kalbėjimą</button>
+  <button id="erase" class="plain">Ištrinti viską</button>
+</footer>
+</main>
+<script src="shell.js?v=31"></script>
+<script src="app.js?v=3"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="auth-config.js"></script><script defer src="auth.js?v=7"></script>
+<!-- piktogramos: Lucide, lucide.dev. Licencija ir autorių teisės: LICENSE-lucide.txt -->
+</body>
+</html>

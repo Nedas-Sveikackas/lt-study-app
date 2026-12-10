@@ -11,12 +11,13 @@
     home: '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>',
     clock: '<circle cx="12" cy="14" r="7.5"/><path d="M10 2.5h4M12 14l3-3M19 6l1.5-1.5"/>',
     chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
     camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
     chev: '<path d="M6 9l6 6 6-6"/>',
   };
   const items = [
     ["app.html", "Pradžia"], ["rasyba.html", "Rašyba"], ["skyryba.html", "Skyryba"],
-    ["test.html", "Testas"], ["klaidos.html", "Klaidos"], ["nuotrauka.html", "Nuotrauka"],
+    ["test.html", "Testas"], ["kalbejimas.html", "Kalbėjimas"], ["klaidos.html", "Klaidos"], ["nuotrauka.html", "Nuotrauka"],
     ["pratimai.html#kartu", "Kartu ar atskirai"], ["pratimai.html#rusis", "Sakinio rūšis"],
     ["pratimai.html#kultura", "Kalbos kultūra"],
   ];
@@ -28,7 +29,7 @@
   const setTopic = () => { const t = TOPIC[here()]; t ? document.documentElement.dataset.topic = t : delete document.documentElement.dataset.topic; };
   setTopic();
   // top bar nav: Pradžia, the "Pratimai" dropdown, Klaidos, Nuotrauka
-  const isPr = i => !["app.html", "klaidos.html", "nuotrauka.html"].includes(i[0]);
+  const isPr = i => !["app.html", "kalbejimas.html", "klaidos.html", "nuotrauka.html"].includes(i[0]);
   const svg = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
   const on = href => href === cur[0] ? ' class="on" aria-current="page"' : "";
   const badge = href => href === "klaidos.html" && n ? `<b>${n > 99 ? "99+" : n}</b>` : "";
@@ -77,7 +78,7 @@
   main.before(shell);
   shell.querySelector(".smain").appendChild(main);
   // phone: a bottom tab bar replaces the top bar nav (topics are picked from the list on Pradžia)
-  const tabs = [["app.html", "Pradžia", "home"], ["klaidos.html", "Klaidos", "chat"], ["test.html", "Testas", "clock"], ["nuotrauka.html", "Nuotrauka", "camera"]];
+  const tabs = [["app.html", "Pradžia", "home"], ["klaidos.html", "Klaidos", "chat"], ["test.html", "Testas", "clock"], ["kalbejimas.html", "Kalbėjimas", "mic"], ["nuotrauka.html", "Nuotrauka", "camera"]];
   const tabbar = document.createElement("nav");
   tabbar.className = "tabbar";
   tabbar.setAttribute("aria-label", "Meniu");
